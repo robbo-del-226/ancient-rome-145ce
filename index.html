@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14100c" />
+  <title>Ancient Rome — 145 CE | Pax Romana Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Splash / Entry Overlay -->
+  <div id="splash" class="splash">
+    <div class="splash-card">
+      <div class="splash-eyebrow">PAX ROMANA · 145 CE · ANTONINUS PIUS</div>
+      <h1>ROMA AETERNA</h1>
+      <p class="splash-sub">An interactive photographic walkthrough from the Colosseum Valley, up the Via Sacra and Roman Forum, to the Tiber docks and working-class Transtiberim.</p>
+      <div class="splash-hints">
+        <span>👆 Drag to pan around</span>
+        <span>📍 Tap bronze markers</span>
+        <span>🔊 Spatial soundscape</span>
+      </div>
+      <div class="splash-actions">
+        <button id="btn-enter-audio" class="btn-primary">Enter Rome with Sound</button>
+        <button id="btn-enter-silent" class="btn-ghost">Enter Quietly</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Full-Screen Interactive Viewport -->
+  <main id="viewport" class="viewport" aria-label="Interactive Roman street scene">
+    <div id="stage" class="stage">
+      <img id="scene-img" class="scene-img" alt="Ancient Rome 145 CE scene" draggable="false" />
+      <div id="missing-banner" class="missing-banner hidden">
+        <div class="missing-box">
+          <div class="missing-title">Scene Image Not Uploaded Yet</div>
+          <p>Upload <code id="missing-filename"></code> to the root folder of your GitHub repo to display this station.</p>
+          <p class="missing-tip">Tip: You can still explore the other stations using the route bar below.</p>
+        </div>
+      </div>
+      <div id="hotspots-layer" class="hotspots-layer"></div>
+      <div id="portal-layer" class="portal-layer"></div>
+    </div>
+
+    <!-- Subtle Atmospheric Dust & Light Canvas -->
+    <canvas id="atmosphere-canvas" class="atmosphere-canvas"></canvas>
+    <div id="transition-curtain" class="transition-curtain"></div>
+  </main>
+
+  <!-- Top HUD -->
+  <header id="hud-top" class="hud-top">
+    <div class="station-badge">
+      <span id="station-time" class="station-time">MORNING · 08:30</span>
+      <h2 id="station-title" class="station-title">The Colosseum Valley</h2>
+      <div id="station-latin" class="station-latin">Vallis Amphitheatri · Regio III</div>
+    </div>
+    <div class="hud-controls">
+      <button id="btn-audio" class="icon-btn" title="Toggle Ambient Sound" aria-label="Toggle Ambient Sound">🔇</button>
+      <button id="btn-citizen" class="icon-btn" title="Speak to a Local" aria-label="Speak to a Local">🗣️</button>
+      <button id="btn-insula" class="icon-btn hidden" title="Inspect 5-Story Insula" aria-label="Inspect 5-Story Insula">🏛️</button>
+      <button id="btn-tablet" class="icon-btn" title="Traveler's Wax Tablet" aria-label="Traveler's Wax Tablet">
+        📜 <span id="discover-count" class="badge-count">0/27</span>
+      </button>
+      <button id="btn-hud-toggle" class="icon-btn" title="Hide UI for Clean View" aria-label="Hide UI">👁️</button>
+    </div>
+  </header>
+
+  <!-- Restore HUD Pill (shown when UI is hidden) -->
+  <button id="btn-restore-hud" class="restore-hud hidden">Show Controls</button>
+
+  <!-- Zoom & Pan Helper Controls -->
+  <div id="zoom-controls" class="zoom-controls">
+    <button id="btn-zoom-in" class="mini-btn" aria-label="Zoom in">+</button>
+    <button id="btn-zoom-reset" class="mini-btn" aria-label="Reset view">⌖</button>
+    <button id="btn-zoom-out" class="mini-btn" aria-label="Zoom out">−</button>
+  </div>
+
+  <!-- Pan Hint Toast -->
+  <div id="pan-hint" class="pan-hint">↔ Drag left &amp; right to look around · Tap glowing markers</div>
+
+  <!-- Bottom Route Navigation Bar -->
+  <nav id="hud-bottom" class="hud-bottom" aria-label="Rome Route Stations">
+    <div id="route-track" class="route-track"></div>
+  </nav>
+
+  <!-- Landmark Detail Drawer -->
+  <aside id="detail-drawer" class="drawer hidden" role="dialog" aria-modal="true">
+    <div class="drawer-handle"></div>
+    <button id="btn-close-drawer" class="close-btn" aria-label="Close">✕</button>
+    <div id="drawer-category" class="drawer-eyebrow">LANDMARK</div>
+    <h3 id="drawer-title" class="drawer-title"></h3>
+    <div id="drawer-latin" class="drawer-latin"></div>
+    <p id="drawer-body" class="drawer-body"></p>
+    <div id="drawer-detail" class="drawer-detail"></div>
+  </aside>
+
+  <!-- Local Citizen Encounter Modal -->
+  <div id="citizen-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="btn-close-citizen" class="close-btn" aria-label="Close">✕</button>
+      <div class="drawer-eyebrow">LOCAL ENCOUNTER · 145 CE</div>
+      <h3 id="citizen-name" class="drawer-title"></h3>
+      <div id="citizen-role" class="drawer-latin"></div>
+      <blockquote id="citizen-quote" class="citizen-quote"></blockquote>
+      <div id="citizen-choices" class="citizen-choices"></div>
+    </div>
+  </div>
+
+  <!-- Interactive 5-Story Insula Cross-Section Modal -->
+  <div id="insula-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <button id="btn-close-insula" class="close-btn" aria-label="Close">✕</button>
+      <div class="drawer-eyebrow">TRANSTIBERIM TENEMENT ARCHITECTURE</div>
+      <h3 class="drawer-title">5-Story Roman Insula Cross-Section</h3>
+      <p class="modal-intro">Tap any floor to inspect how rent, light, water access, and fire risk changed with every flight of creaking wooden stairs.</p>
+      <div id="insula-stack" class="insula-stack"></div>
+      <div id="insula-readout" class="insula-readout"></div>
+    </div>
+  </div>
+
+  <!-- Traveler's Wax Tablet Modal (Route Map + Progress + Glossary) -->
+  <div id="tablet-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <button id="btn-close-tablet" class="close-btn" aria-label="Close">✕</button>
+      <div class="drawer-eyebrow">TABULA CERATA · TRAVELER'S JOURNAL</div>
+      <h3 class="drawer-title">Walkthrough Route &amp; Discoveries</h3>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="map">Route Map</button>
+        <button class="tab-btn" data-tab="log">Discoveries (<span id="log-count">0/27</span>)</button>
+        <button class="tab-btn" data-tab="glossary">Latin Glossary</button>
+      </div>
+      <div id="tab-map" class="tab-panel active">
+        <div class="route-map-svg-wrap">
+          <svg viewBox="0 0 640 240" class="route-map-svg" aria-label="Map of route across Ancient Rome">
+            <defs>
+              <linearGradient id="tiberGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#6b5c3c" />
+                <stop offset="100%" stop-color="#4e432b" />
+              </linearGradient>
+            </defs>
+            <rect width="640" height="240" rx="12" fill="#211a12" />
+            <!-- Tiber River -->
+            <path d="M 185 0 C 175 65, 225 110, 180 165 C 155 198, 175 220, 195 240" fill="none" stroke="url(#tiberGrad)" stroke-width="34" stroke-linecap="round" opacity="0.85" />
+            <text x="155" y="42" fill="#b89f72" font-size="11" font-family="Cinzel, serif" transform="rotate(-78 155 42)">TIBERIS</text>
+            <!-- Hills labels -->
+            <text x="410" y="48" fill="#6f5d43" font-size="11" font-family="Cinzel, serif">PALATINE &amp; VELIA</text>
+            <text x="290" y="34" fill="#6f5d43" font-size="11" font-family="Cinzel, serif">CAPITOLINE</text>
+            <text x="26" y="42" fill="#6f5d43" font-size="11" font-family="Cinzel, serif">TRANSTIBERIM</text>
+            <!-- Route line East (right) to West (left) -->
+            <path d="M 555 132 Q 485 118, 438 112 T 326 118 T 226 155 T 92 146" fill="none" stroke="#d9a441" stroke-width="3" stroke-dasharray="6 5" />
+            <!-- Interactive Nodes -->
+            <g class="map-node" data-station="0" transform="translate(555,132)">
+              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
+              <text y="28" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">1. Colosseum</text>
+            </g>
+            <g class="map-node" data-station="1" transform="translate(438,112)">
+              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
+              <text y="-18" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">2. Via Sacra</text>
+            </g>
+            <g class="map-node" data-station="2" transform="translate(326,118)">
+              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
+              <text y="28" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">3. Roman Forum</text>
+            </g>
+            <g class="map-node" data-station="3" transform="translate(226,155)">
+              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
+              <text y="28" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">4. Tiber Docks</text>
+            </g>
+            <g class="map-node" data-station="4" transform="translate(92,146)">
+              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
+              <text y="28" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">5. Transtiberim</text>
+            </g>
+            <text x="580" y="222" fill="#8f7c5e" font-size="10" text-anchor="end">EAST → WEST (APPROX. 2.1 KM WALK)</text>
+          </svg>
+        </div>
+        <p class="map-note">Tap any golden station pin on the map to jump directly there.</p>
+      </div>
+      <div id="tab-log" class="tab-panel">
+        <div id="discovery-list" class="discovery-list"></div>
+      </div>
+      <div id="tab-glossary" class="tab-panel">
+        <div id="glossary-list" class="glossary-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
