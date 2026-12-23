@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#14100c" />
-  <title>Ancient Rome — 145 CE Complete Photorealistic Tour (18 Locations)</title>
+  <title>Ancient Rome — 145 CE Complete Photorealistic Tour (22 Locations)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -367,15 +367,15 @@
   <!-- Welcome Splash -->
   <div id="splash" class="splash">
     <div class="splash-card">
-      <div class="eyebrow">PAX ROMANA · 145 CE · COMPLETE EDITION</div>
+      <div class="eyebrow">PAX ROMANA · 145 CE · 22-LOCATION EDITION</div>
       <h1>ANCIENT ROME</h1>
       <p class="splash-sub">
-        An 18-location photorealistic tour across Imperial Rome under Emperor Antoninus Pius—from the Colosseum arena, Baths of Trajan, Roman Forum, and Curia Senate chamber to Trajan’s Market, Capitoline Hill, Circus Maximus, Transtiberim &amp; its lively corner tavern, the Aventine Hill, the Pantheon exterior &amp; interior, and the imperial Port of Ostia.
+        A 22-location photorealistic tour across Imperial Rome under Emperor Antoninus Pius—from the Colosseum arena, Ludus Magnus gladiator school, Baths of Trajan, Roman Forum, and Curia Senate chamber to the torchlit Subura night market, Capitoline &amp; Aventine hills, Transtiberim’s tavern and bakery, Hadrian’s Mausoleum, the Pantheon, and the Port of Ostia.
       </p>
       <div class="splash-meta">
-        <span>🏛️ 18 Photorealistic Locations</span>
-        <span>📍 102 Historical Landmarks</span>
-        <span>🗣️ 18 Citizen Encounters</span>
+        <span>🏛️ 22 Photorealistic Locations</span>
+        <span>📍 126 Historical Landmarks</span>
+        <span>🗣️ 22 Citizen Encounters</span>
         <span>🔊 Spatial Soundscapes</span>
       </div>
       <div class="splash-actions">
@@ -414,7 +414,7 @@
       <button id="btn-audio" class="icon-btn" title="Toggle Ambient Sound">🔇</button>
       <button id="btn-citizen" class="icon-btn" title="Speak to a Local Citizen">🗣️ <span class="btn-txt">Talk</span></button>
       <button id="btn-arch" class="icon-btn hidden" title="Architectural Cutaway">🏛️ <span class="btn-txt">Inside</span></button>
-      <button id="btn-tablet" class="icon-btn" title="City Map & Wax Tablet">🗺️ <span id="discover-count" class="badge">0/102</span></button>
+      <button id="btn-tablet" class="icon-btn" title="City Map & Wax Tablet">🗺️ <span id="discover-count" class="badge">0/126</span></button>
       <button id="btn-hud-toggle" class="icon-btn" title="Hide UI (H)">👁️</button>
     </div>
   </header>
@@ -429,7 +429,7 @@
     <button id="btn-zoom-reset" aria-label="Reset view">⌖</button>
   </div>
 
-  <!-- Bottom 18-Station Scrubber -->
+  <!-- Bottom 22-Station Scrubber -->
   <nav class="hud-bottom" aria-label="Walkthrough stations">
     <div id="route-track" class="route-track"></div>
   </nav>
@@ -456,7 +456,7 @@
     </div>
   </div>
 
-  <!-- Architectural Cutaway Modal (Insula, Aventine Domus & Baths of Trajan) -->
+  <!-- Architectural & Cultural Cutaway Modal (Insula, Domus, Baths, Ludus Magnus) -->
   <div id="arch-modal" class="modal hidden" role="dialog">
     <div class="modal-card">
       <button id="btn-close-arch" class="close-btn" aria-label="Close">✕</button>
@@ -468,75 +468,81 @@
     </div>
   </div>
 
-  <!-- Wax Tablet & 18-Station City Map Modal -->
+  <!-- Wax Tablet & 22-Station City Map Modal -->
   <div id="tablet-modal" class="modal hidden" role="dialog">
     <div class="modal-card wide">
       <button id="btn-close-tablet" class="close-btn" aria-label="Close">✕</button>
       <div class="eyebrow">TRAVELER’S WAX TABLET · FORMA URBIS ROMAE</div>
-      <h3>145 CE Rome &amp; Ostia Atlas</h3>
+      <h3>145 CE Rome &amp; Ostia Atlas (22 Locations)</h3>
       <div class="tabs">
-        <button class="tab-btn active" data-tab="map">City Map (18)</button>
-        <button class="tab-btn" data-tab="log">Discoveries (<span id="log-count">0/102</span>)</button>
+        <button class="tab-btn active" data-tab="map">City Map (22)</button>
+        <button class="tab-btn" data-tab="log">Discoveries (<span id="log-count">0/126</span>)</button>
         <button id="btn-tab-gloss" class="tab-btn" data-tab="glossary">Roman Glossary</button>
       </div>
 
       <div id="tab-map" class="tab-panel active">
-        <svg viewBox="0 0 700 470" class="rome-map" aria-label="Interactive 18-Station Map of Ancient Rome 145 CE">
+        <svg viewBox="0 0 720 480" class="rome-map" aria-label="Interactive 22-Station Map of Ancient Rome 145 CE">
           <!-- Hill Contours -->
-          <ellipse cx="285" cy="196" rx="56" ry="42" fill="rgba(160,136,92,0.16)" stroke="rgba(223,168,68,0.22)" stroke-dasharray="4 4"/>
-          <text x="285" y="162" fill="rgba(223,168,68,0.58)" font-size="8.5" font-weight="700" text-anchor="middle">CAPITOLINE HILL</text>
+          <ellipse cx="290" cy="206" rx="54" ry="40" fill="rgba(160,136,92,0.16)" stroke="rgba(223,168,68,0.22)" stroke-dasharray="4 4"/>
+          <text x="290" y="174" fill="rgba(223,168,68,0.58)" font-size="8.5" font-weight="700" text-anchor="middle">CAPITOLINE HILL</text>
 
-          <ellipse cx="448" cy="264" rx="64" ry="36" fill="rgba(160,136,92,0.16)" stroke="rgba(223,168,68,0.22)" stroke-dasharray="4 4"/>
-          <text x="448" y="266" fill="rgba(223,168,68,0.52)" font-size="8.5" font-weight="700" text-anchor="middle">PALATINE HILL</text>
+          <ellipse cx="452" cy="272" rx="62" ry="34" fill="rgba(160,136,92,0.16)" stroke="rgba(223,168,68,0.22)" stroke-dasharray="4 4"/>
+          <text x="452" y="274" fill="rgba(223,168,68,0.52)" font-size="8.5" font-weight="700" text-anchor="middle">PALATINE HILL</text>
 
-          <ellipse cx="608" cy="96" rx="62" ry="34" fill="rgba(160,136,92,0.14)" stroke="rgba(223,168,68,0.2)" stroke-dasharray="4 4"/>
-          <text x="608" y="72" fill="rgba(223,168,68,0.55)" font-size="8.5" font-weight="700" text-anchor="middle">OPPIAN HILL</text>
+          <ellipse cx="604" cy="102" rx="64" ry="34" fill="rgba(160,136,92,0.14)" stroke="rgba(223,168,68,0.2)" stroke-dasharray="4 4"/>
+          <text x="604" y="76" fill="rgba(223,168,68,0.55)" font-size="8.5" font-weight="700" text-anchor="middle">OPPIAN HILL</text>
 
-          <ellipse cx="355" cy="396" rx="92" ry="36" fill="rgba(104,142,78,0.20)" stroke="rgba(154,212,118,0.26)" stroke-dasharray="4 4"/>
-          <text x="355" y="423" fill="rgba(176,222,146,0.68)" font-size="8.5" font-weight="700" text-anchor="middle">AVENTINE HILL</text>
+          <ellipse cx="362" cy="404" rx="92" ry="36" fill="rgba(104,142,78,0.20)" stroke="rgba(154,212,118,0.26)" stroke-dasharray="4 4"/>
+          <text x="362" y="432" fill="rgba(176,222,146,0.68)" font-size="8.5" font-weight="700" text-anchor="middle">AVENTINE HILL</text>
 
-          <!-- Tiber River & Coastal Harbour Basin at Ostia (bottom-left) -->
-          <path d="M 152 0 C 138 96, 198 165, 182 260 C 166 340, 128 388, 92 470" fill="none" stroke="#6c5a3e" stroke-width="34" opacity="0.72"/>
-          <text x="178" y="346" fill="#d8c39b" font-size="9" letter-spacing="2" transform="rotate(-74 178 346)">TIBER RIVER</text>
-          <rect x="12" y="388" width="136" height="68" rx="12" fill="rgba(76,122,126,0.22)" stroke="rgba(130,192,196,0.34)" stroke-dasharray="4 3"/>
-          <text x="80" y="446" fill="#9cd3d6" font-size="8.5" font-weight="700" text-anchor="middle">20 MI DOWNRIVER · MEDITERRANEAN</text>
+          <!-- Tiber River & Coastal Harbour Basin at Ostia -->
+          <path d="M 134 0 C 122 92, 198 165, 186 266 C 170 348, 132 396, 94 480" fill="none" stroke="#6c5a3e" stroke-width="34" opacity="0.72"/>
+          <text x="180" y="352" fill="#d8c39b" font-size="9" letter-spacing="2" transform="rotate(-74 180 352)">TIBER RIVER</text>
+          <rect x="12" y="396" width="138" height="70" rx="12" fill="rgba(76,122,126,0.22)" stroke="rgba(130,192,196,0.34)" stroke-dasharray="4 3"/>
+          <text x="81" y="456" fill="#9cd3d6" font-size="8.2" font-weight="700" text-anchor="middle">20 MI DOWNRIVER · MEDITERRANEAN</text>
 
           <!-- Connecting Historic Roman Roads & River Route -->
-          <g fill="none" stroke="#dfa844" stroke-width="2" stroke-dasharray="5 4" opacity="0.68">
-            <path d="M 596 200 L 642 152"/>
-            <path d="M 596 200 L 584 102 L 380 112"/>
-            <path d="M 596 200 L 524 200 L 458 196 L 382 190"/>
-            <path d="M 382 190 L 344 146"/>
-            <path d="M 382 190 L 380 112 L 248 82 L 180 58"/>
-            <path d="M 382 190 L 285 196 L 248 82"/>
-            <path d="M 458 196 L 424 316 L 355 384"/>
-            <path d="M 382 190 L 238 292 L 118 282 L 70 226 L 68 168"/>
-            <path d="M 238 292 L 355 384"/>
-            <path d="M 238 292 L 424 316"/>
-            <path d="M 238 292 Q 165 368, 86 418"/>
+          <g fill="none" stroke="#dfa844" stroke-width="1.9" stroke-dasharray="5 4" opacity="0.68">
+            <path d="M 594 208 L 642 162 L 668 232 L 594 208"/>
+            <path d="M 594 208 L 588 106 L 478 96 L 382 118"/>
+            <path d="M 594 208 L 526 208 L 460 204 L 384 198"/>
+            <path d="M 384 198 L 346 154"/>
+            <path d="M 384 198 L 382 118 L 254 88 L 196 58"/>
+            <path d="M 254 88 L 96 56 L 122 292"/>
+            <path d="M 384 198 L 290 206 L 254 88"/>
+            <path d="M 460 204 L 428 326 L 362 394"/>
+            <path d="M 384 198 L 242 302 L 122 292 L 72 232 L 68 176"/>
+            <path d="M 122 292 L 46 330"/>
+            <path d="M 242 302 L 362 394"/>
+            <path d="M 242 302 L 428 326"/>
+            <path d="M 242 302 Q 168 378, 86 426"/>
           </g>
 
-          <!-- 18 Clickable Station Nodes -->
-          <g class="map-node" data-station="0"><circle cx="596" cy="200" r="10"/><text x="596" y="222">01 Colosseum</text></g>
-          <g class="map-node" data-station="1"><circle cx="642" cy="152" r="9"/><text x="646" y="138">02 Arena</text></g>
-          <g class="map-node" data-station="2"><circle cx="584" cy="102" r="10"/><text x="584" y="88">03 Baths of Trajan</text></g>
-          <g class="map-node" data-station="3"><circle cx="524" cy="200" r="9"/><text x="524" y="222">04 Via Sacra</text></g>
-          <g class="map-node" data-station="4"><circle cx="458" cy="196" r="9"/><text x="462" y="180">05 East Forum</text></g>
-          <g class="map-node" data-station="5"><circle cx="382" cy="190" r="11"/><text x="386" y="213">06 Forum Heart</text></g>
-          <g class="map-node" data-station="6"><circle cx="344" cy="146" r="9"/><text x="314" y="136">07 Curia Senate</text></g>
-          <g class="map-node" data-station="7"><circle cx="380" cy="112" r="10"/><text x="424" y="102">08 Trajan's Forum</text></g>
-          <g class="map-node" data-station="8"><circle cx="285" cy="196" r="10"/><text x="285" y="219">09 Capitoline</text></g>
-          <g class="map-node" data-station="9"><circle cx="424" cy="316" r="10"/><text x="478" y="328">10 Circus Maximus</text></g>
-          <g class="map-node" data-station="10"><circle cx="238" cy="292" r="10"/><text x="242" y="274">11 Tiber Docks</text></g>
-          <g class="map-node" data-station="11"><circle cx="86" cy="418" r="10"/><text x="86" y="403">12 Port of Ostia</text></g>
-          <g class="map-node" data-station="12"><circle cx="118" cy="282" r="10"/><text x="108" y="304">13 Transtiberim</text></g>
-          <g class="map-node" data-station="13"><circle cx="70" cy="226" r="9"/><text x="72" y="248">14 Tavern St.</text></g>
-          <g class="map-node" data-station="14"><circle cx="68" cy="168" r="9"/><text x="72" y="153">15 Inside Tavern</text></g>
-          <g class="map-node" data-station="15"><circle cx="355" cy="384" r="10"/><text x="355" y="406">16 Aventine Hill</text></g>
-          <g class="map-node" data-station="16"><circle cx="248" cy="82" r="10"/><text x="256" y="66">17 Pantheon</text></g>
-          <g class="map-node" data-station="17"><circle cx="180" cy="58" r="9"/><text x="150" y="43">18 Inside Dome</text></g>
+          <!-- 22 Clickable Station Nodes -->
+          <g class="map-node" data-station="0"><circle cx="594" cy="208" r="10"/><text x="588" y="230">01 Colosseum</text></g>
+          <g class="map-node" data-station="1"><circle cx="642" cy="162" r="8.5"/><text x="656" y="150">02 Arena</text></g>
+          <g class="map-node" data-station="2"><circle cx="668" cy="232" r="9"/><text x="660" y="253">03 Ludus Magnus</text></g>
+          <g class="map-node" data-station="3"><circle cx="588" cy="106" r="9.5"/><text x="598" y="92">04 Baths of Trajan</text></g>
+          <g class="map-node" data-station="4"><circle cx="526" cy="208" r="8.5"/><text x="526" y="229">05 Via Sacra</text></g>
+          <g class="map-node" data-station="5"><circle cx="460" cy="204" r="8.5"/><text x="466" y="189">06 East Forum</text></g>
+          <g class="map-node" data-station="6"><circle cx="384" cy="198" r="10.5"/><text x="388" y="220">07 Forum Heart</text></g>
+          <g class="map-node" data-station="7"><circle cx="346" cy="154" r="8.5"/><text x="316" y="145">08 Curia Senate</text></g>
+          <g class="map-node" data-station="8"><circle cx="382" cy="118" r="9.5"/><text x="382" y="103">09 Trajan's Forum</text></g>
+          <g class="map-node" data-station="9"><circle cx="478" cy="96" r="9"/><text x="478" y="81">10 Subura Night</text></g>
+          <g class="map-node" data-station="10"><circle cx="290" cy="206" r="9.5"/><text x="290" y="227">11 Capitoline</text></g>
+          <g class="map-node" data-station="11"><circle cx="428" cy="326" r="9.5"/><text x="484" y="338">12 Circus Maximus</text></g>
+          <g class="map-node" data-station="12"><circle cx="242" cy="302" r="9.5"/><text x="248" y="284">13 Tiber Docks</text></g>
+          <g class="map-node" data-station="13"><circle cx="86" cy="426" r="9.5"/><text x="86" y="411">14 Port of Ostia</text></g>
+          <g class="map-node" data-station="14"><circle cx="122" cy="292" r="9.5"/><text x="128" y="313">15 Transtiberim</text></g>
+          <g class="map-node" data-station="15"><circle cx="72" cy="232" r="8.5"/><text x="76" y="253">16 Tavern St.</text></g>
+          <g class="map-node" data-station="16"><circle cx="68" cy="176" r="8.5"/><text x="72" y="162">17 Inside Tavern</text></g>
+          <g class="map-node" data-station="17"><circle cx="46" cy="330" r="8.5"/><text x="50" y="350">18 Bakery</text></g>
+          <g class="map-node" data-station="18"><circle cx="362" cy="394" r="9.5"/><text x="362" y="416">19 Aventine Hill</text></g>
+          <g class="map-node" data-station="19"><circle cx="254" cy="88" r="9.5"/><text x="274" y="75">20 Pantheon</text></g>
+          <g class="map-node" data-station="20"><circle cx="196" cy="58" r="8.5"/><text x="200" y="44">21 Inside Dome</text></g>
+          <g class="map-node" data-station="21"><circle cx="96" cy="56" r="9.5"/><text x="86" y="41">22 Hadrian's Tomb</text></g>
         </svg>
-        <p class="modal-sub" style="margin-top:10px;text-align:center;">Tap any of the 18 locations on the map to travel directly there.</p>
+        <p class="modal-sub" style="margin-top:10px;text-align:center;">Tap any of the 22 locations on the map to travel directly there.</p>
       </div>
 
       <div id="tab-log" class="tab-panel"><div id="discovery-list" class="discovery-list"></div></div>
@@ -552,7 +558,7 @@
     });
 
     /* =========================================================================
-       ANCIENT ROME 145 CE — 18-STATION COMPLETE PHOTOREALISTIC TOUR (v6)
+       ANCIENT ROME 145 CE — 22-STATION COMPLETE PHOTOREALISTIC TOUR (v7)
        ========================================================================= */
     const STATIONS = [
       // 0: Colosseum Valley
@@ -563,13 +569,14 @@
         dustColor: 'rgba(255, 232, 185, 0.45)', initialPanX: 0.48,
         portals: [
           { x: 76, y: 66, label: 'Enter the Colosseum Arena', dir: 'in', target: 1 },
-          { x: 90, y: 46, label: 'North to Baths of Trajan', dir: 'up', target: 2 },
-          { x: 48, y: 66, label: 'Walk West up Via Sacra', dir: 'fwd', target: 3 }
+          { x: 90, y: 76, label: 'East to Ludus Magnus Barracks', dir: 'fwd', target: 2 },
+          { x: 90, y: 46, label: 'North to Baths of Trajan', dir: 'up', target: 3 },
+          { x: 48, y: 66, label: 'Walk West up Via Sacra', dir: 'fwd', target: 4 }
         ],
         hotspots: [
           { id: 'flavian-amphitheatre', x: 74, y: 34, category: 'MONUMENT', title: 'Flavian Amphitheatre (Colosseum)', latin: 'Amphitheatrum Flavium',
             body: 'In 145 CE, the arena is completely intact—four stories of sun-baked Tivoli travertine, marble statues standing inside every second- and third-tier arch, crimson banners fluttering in the breeze, and 240 timber masts along the cornice holding the linen velarium awning.',
-            detail: '76 numbered ground-floor arches funnel 50,000 spectators into their exact seating wedge in under 15 minutes. Tap "Enter the Colosseum Arena" below to step straight inside!' },
+            detail: '76 numbered ground-floor arches funnel 50,000 spectators into their exact seating wedge in under 15 minutes. Step inside the arena or walk east to the Ludus Magnus gladiator school!' },
           { id: 'colossus-sol', x: 19, y: 33, category: 'STATUE', title: 'The Colossus of Sol', latin: 'Colossus Solis',
             body: 'Towering over 100 feet tall on its marble plinth, this gilded bronze sun god wears a seven-rayed crown catching the morning light. Originally cast as Emperor Nero, Hadrian had 24 elephants haul it upright to this spot around 128 CE.',
             detail: 'Locals already refer to the adjacent Flavian Amphitheatre by the nickname of its colossal bronze neighbor—giving us the word "Colosseum".' },
@@ -585,23 +592,24 @@
         ],
         citizen: {
           name: 'Marcus, Clay Lamp Merchant', role: 'Stallholder near the Meta Sudans',
-          opening: '“Fresh terracotta lamps! Get a Thraex or a Murmillo before the morning beast hunt starts! Heading inside the arena, up the Oppian Hill to the Baths of Trajan, or west up the Sacred Way?”',
+          opening: '“Fresh terracotta lamps! Get a Thraex or a Murmillo before the morning beast hunt starts! Heading inside the arena, east to watch the fighters train at the Ludus Magnus, or up the Sacred Way?”',
           choices: [
             { label: '“Is the Emperor attending today’s games?”', reply: '“Antoninus Pius rarely misses a major venatio, though he’s quieter than Hadrian was. No foreign wars to celebrate right now—just grain ships arriving on time and the treasury full.”' },
-            { label: '“How far are the Baths of Trajan from here?”', reply: '“Five minutes uphill right behind the amphitheatre on the Oppian ridge! Built right over Nero’s buried Golden House—vast marble pools, libraries, and hot steam rooms for a single bronze coin.”' },
-            { label: '“Where can I get a cheap hot meal later?”', reply: '“Cross the Pons Aemilius into Transtiberim and look for the corner tavern with painted grapevines—best spiced wine, cured ham, and lentil stew on the west bank.”' }
+            { label: '“How close is the Ludus Magnus gladiator school?”', reply: '“Just across the street east of the arena! There’s even a vaulted underground tunnel linking its practice sand directly to the Colosseum’s basement cages.”' },
+            { label: '“How far are the Baths of Trajan from here?”', reply: '“Five minutes uphill right behind the amphitheatre on the Oppian ridge! Vast marble pools, libraries, and hot steam rooms for a single bronze coin.”' }
           ]
         }
       },
       // 1: Inside Colosseum Arena
       {
         id: 'colosseum-arena', num: '02', shortName: 'Inside Arena',
-        title: 'Inside the Colosseum Arena', latin: 'Cavea et Arena · Amphitheatrum Flavium', time: 'MORNING · 09:15',
+        title: 'Inside the Colosseum Arena', latin: 'Cavea et Arena · Amphitheatrum Flavium', time: 'MORNING · 09:05',
         image: 'station-6-colosseum-arena.jpg', audioFile: 'audio-2.mp3', soundProfile: 'arena',
         dustColor: 'rgba(255, 224, 168, 0.5)', initialPanX: 0.45,
         portals: [
           { x: 58, y: 63, label: 'Exit to Colosseum Plaza', dir: 'back', target: 0 },
-          { x: 18, y: 88, label: 'Head West to Via Sacra', dir: 'fwd', target: 3 }
+          { x: 84, y: 62, label: 'Gladiator Tunnel to Ludus Magnus', dir: 'fwd', target: 2 },
+          { x: 18, y: 88, label: 'Head West to Via Sacra', dir: 'fwd', target: 4 }
         ],
         hotspots: [
           { id: 'velarium-awning', x: 52, y: 12, category: 'ENGINEERING', title: 'The Linen Velarium Awning', latin: 'Velarium Navale',
@@ -632,16 +640,59 @@
           ]
         }
       },
-      // 2: Baths of Trajan (NEW)
+      // 2: Ludus Magnus Gladiator Barracks (NEW)
       {
-        id: 'baths-trajan', num: '03', shortName: 'Baths of Trajan',
-        title: 'Baths of Trajan (Great Hall)', latin: 'Thermae Traiani · Oppian Hill', time: 'MORNING · 09:50',
-        image: 'station-15-baths-trajan.jpg', audioFile: 'audio-3.mp3', soundProfile: 'baths',
+        id: 'ludus-magnus', num: '03', shortName: 'Ludus Magnus',
+        title: 'Ludus Magnus Gladiator Barracks', latin: 'Ludus Magnus · Imperial Training School', time: 'MORNING · 09:30',
+        image: 'station-19-ludus-magnus.jpg', audioFile: 'audio-3.mp3', soundProfile: 'ludus',
+        dustColor: 'rgba(255, 228, 178, 0.46)', initialPanX: 0.5,
+        archMode: 'ludus',
+        portals: [
+          { x: 54, y: 54, label: 'Tunnel into Colosseum Arena', dir: 'in', target: 1 },
+          { x: 14, y: 74, label: 'West to Colosseum Plaza', dir: 'back', target: 0 },
+          { x: 88, y: 42, label: 'North to Baths of Trajan', dir: 'up', target: 3 }
+        ],
+        hotspots: [
+          { id: 'ludus-colosseum', x: 50, y: 20, category: 'NEIGHBORING ARENA', title: 'The Colosseum Looming Overhead', latin: 'Amphitheatrum Flavium',
+            body: 'Built by Emperor Domitian right across the street from the Flavian Amphitheatre, the Ludus Magnus is Rome’s premier imperial gladiator school—connected directly to the Colosseum’s subterranean hypogeum by a 60-meter vaulted tunnel.',
+            detail: 'Every morning the gladiators train under the literal shadow of the 50,000-seat arena where they will fight.' },
+          { id: 'ludus-sparring', x: 38, y: 72, category: 'COMBAT DRILLS', title: 'Sparring with Wooden Swords (Rudes)', latin: 'Exercitatio Gladiatoria',
+            body: 'Fighters never risk lethal steel injuries during practice—they drill for hours wearing quilted linen arm-guards (manicae) and shin greaves, clashing with weighted wooden practice swords (rudes) twice as heavy as battle iron.',
+            detail: 'Tap the 🏛️ Inside button in the top bar to inspect the 5 classic Roman gladiator fighting classes (Murmillo, Retiarius, Thraex, Secutor, and Provocator).' },
+          { id: 'ludus-palus', x: 59, y: 66, category: 'TRAINING & DISCIPLINE', title: 'The Wooden Post (Palus) & Trainer', latin: 'Palus et Doctor',
+            body: 'A veteran retired gladiator (doctor) holding a staff corrects footwork and shield angles as fighters hammer a six-foot oak post planted in the sand—each class trains under a specialist master of its own fighting style.',
+            detail: 'Gladiators swore an oath to endure being burned, bound, beaten, and slain by steel—yet top fighters were treated like prized professional athletes with dedicated physicians (including the famous Galen).' },
+          { id: 'ludus-cells', x: 14, y: 42, category: 'BARRACKS LIFE', title: 'Two-Story Colonnaded Barracks Cells', latin: 'Cellae Gladiatorum',
+            body: 'Surrounding the oval practice sand rise two stories of small brick sleeping rooms, armories, infirmaries, bath chambers, and mess halls—housing hundreds of imperial fighters under tight guard.',
+            detail: 'Gladiators ate a high-carbohydrate vegetarian-leaning diet of barley porridge and beans ("hordearii"—barley-men) deliberately engineered to build a protective layer of subcutaneous fat over vital arteries.' },
+          { id: 'ludus-trough', x: 82, y: 78, category: 'RECOVERY', title: 'Water Trough & Resting Fighters', latin: 'Lacus Aquae',
+            body: 'Between punishing bouts in the dusty morning heat, fighters douse their faces at the travertine trough and drink a bitter tonic of plant ash and vinegar—ancient Rome’s calcium-rich bone-strengthening sports drink.',
+            detail: 'Notice the low marble seating tiers ringing the practice oval: wealthy fans and senators occasionally come here to scout rising stars and place early wagers.' },
+          { id: 'ludus-racks', x: 94, y: 64, category: 'ARMORY', title: 'Practice Shields & Weapon Racks', latin: 'Armamentarium',
+            body: 'Wooden training bucklers, heavy rectangular scuta, weighted staves, and wicker shields line the colonnade—sharp battle blades and crested bronze helmets stay locked inside the imperial armory until match day.',
+            detail: 'A skilled gladiator fought only two or three times a year; after surviving enough bouts, a champion could win the symbolic wooden sword (rudis) granting permanent freedom.' }
+        ],
+        citizen: {
+          name: 'Crixus, Senior Murmillo Trainer (Doctor)', role: 'Watching footwork with a seasoned ash staff',
+          opening: '“Keep that shield high, boy—drop your elbow an inch against a Thraex and his curved sica hooks right behind your rim! Visitor from the plaza? Mind the flying splinters.”',
+          choices: [
+            { label: '“Why do they practice with heavy wooden swords instead of iron?”', reply: '“Two reasons: nobody wastes a five-thousand-sesterce fighter on a training nick, and when you drill four hours a day with double-weight oak, real steel feels as light as a willow switch on arena day.”' },
+            { label: '“Inspect the 5 Roman Gladiator Fighting Classes →”', action: 'openArch', reply: 'Opening Ludus Magnus gladiator guide...' }
+          ]
+        }
+      },
+      // 3: Baths of Trajan
+      {
+        id: 'baths-trajan', num: '04', shortName: 'Baths of Trajan',
+        title: 'Baths of Trajan (Great Hall)', latin: 'Thermae Traiani · Oppian Hill', time: 'MORNING · 10:00',
+        image: 'station-15-baths-trajan.jpg', audioFile: 'audio-4.mp3', soundProfile: 'baths',
         dustColor: 'rgba(230, 240, 248, 0.42)', initialPanX: 0.52,
         archMode: 'baths',
         portals: [
           { x: 28, y: 54, label: 'South to Colosseum Valley', dir: 'back', target: 0 },
-          { x: 82, y: 54, label: 'West to Trajan’s Forum', dir: 'fwd', target: 7 }
+          { x: 64, y: 52, label: 'SE to Ludus Magnus', dir: 'fwd', target: 2 },
+          { x: 82, y: 54, label: 'West to Trajan’s Forum', dir: 'fwd', target: 8 },
+          { x: 46, y: 52, label: 'NW to Subura Night Market', dir: 'fwd', target: 9 }
         ],
         hotspots: [
           { id: 'baths-vaults', x: 56, y: 14, category: 'ROMAN ENGINEERING', title: 'Coffered Concrete Cross-Vaults', latin: 'Fornices Coagmentati',
@@ -672,15 +723,15 @@
           ]
         }
       },
-      // 3: Via Sacra & Arch of Titus
+      // 4: Via Sacra & Arch of Titus
       {
-        id: 'via-sacra', num: '04', shortName: 'Via Sacra',
-        title: 'Via Sacra & Arch of Titus', latin: 'Summa Sacra Via · Velian Ridge', time: 'LATE MORNING · 10:30',
-        image: 'station-2-via-sacra.jpg', audioFile: 'audio-4.mp3', soundProfile: 'viasacra',
+        id: 'via-sacra', num: '05', shortName: 'Via Sacra',
+        title: 'Via Sacra & Arch of Titus', latin: 'Summa Sacra Via · Velian Ridge', time: 'LATE MORNING · 10:35',
+        image: 'station-2-via-sacra.jpg', audioFile: 'audio-5.mp3', soundProfile: 'viasacra',
         dustColor: 'rgba(255, 240, 205, 0.4)', initialPanX: 0.5,
         portals: [
           { x: 16, y: 84, label: 'Back to Colosseum', dir: 'back', target: 0 },
-          { x: 49, y: 57, label: 'Descend to Eastern Forum', dir: 'fwd', target: 4 }
+          { x: 49, y: 57, label: 'Descend to Eastern Forum', dir: 'fwd', target: 5 }
         ],
         hotspots: [
           { id: 'arch-of-titus', x: 50, y: 28, category: 'TRIUMPHAL ARCH', title: 'The Arch of Titus', latin: 'Arcus Titi (81 CE)',
@@ -708,16 +759,16 @@
           ]
         }
       },
-      // 4: Eastern Forum
+      // 5: Eastern Forum
       {
-        id: 'forum-east', num: '05', shortName: 'East Forum',
+        id: 'forum-east', num: '06', shortName: 'East Forum',
         title: 'Eastern Forum: Vesta & Faustina', latin: 'Aedes Vestae · Templum Faustinae', time: 'LATE MORNING · 11:10',
-        image: 'station-7-forum-east.jpg', audioFile: 'audio-5.mp3', soundProfile: 'forum',
+        image: 'station-7-forum-east.jpg', audioFile: 'audio-6.mp3', soundProfile: 'forum',
         dustColor: 'rgba(255, 242, 212, 0.38)', initialPanX: 0.5,
         portals: [
-          { x: 14, y: 84, label: 'Back to Via Sacra', dir: 'back', target: 3 },
-          { x: 56, y: 66, label: 'Walk to Heart of Forum', dir: 'fwd', target: 5 },
-          { x: 38, y: 60, label: 'Climb to Palatine & Circus', dir: 'up', target: 9 }
+          { x: 14, y: 84, label: 'Back to Via Sacra', dir: 'back', target: 4 },
+          { x: 56, y: 66, label: 'Walk to Heart of Forum', dir: 'fwd', target: 6 },
+          { x: 38, y: 60, label: 'Climb to Palatine & Circus', dir: 'up', target: 11 }
         ],
         hotspots: [
           { id: 'temple-faustina', x: 82, y: 38, category: 'BRAND-NEW TEMPLE', title: 'Temple of the Deified Faustina', latin: 'Templum Divae Faustinae (141 CE)',
@@ -748,18 +799,18 @@
           ]
         }
       },
-      // 5: Heart of the Roman Forum
+      // 6: Heart of the Roman Forum
       {
-        id: 'forum', num: '06', shortName: 'Roman Forum',
+        id: 'forum', num: '07', shortName: 'Roman Forum',
         title: 'Heart of the Roman Forum', latin: 'Forum Romanum · Civic Core', time: 'MIDDAY · 12:00',
-        image: 'station-3-forum.jpg', audioFile: 'audio-6.mp3', soundProfile: 'forum',
+        image: 'station-3-forum.jpg', audioFile: 'audio-7.mp3', soundProfile: 'forum',
         dustColor: 'rgba(255, 245, 220, 0.35)', initialPanX: 0.5,
         portals: [
-          { x: 85, y: 84, label: 'Back to East Forum', dir: 'back', target: 4 },
-          { x: 44, y: 47, label: 'Enter Curia Senate House', dir: 'in', target: 6 },
-          { x: 52, y: 63, label: 'North to Trajan’s Forum', dir: 'up', target: 7 },
-          { x: 64, y: 40, label: 'Climb Capitoline Hill', dir: 'up', target: 8 },
-          { x: 26, y: 67, label: 'South to Tiber Docks', dir: 'fwd', target: 10 }
+          { x: 85, y: 84, label: 'Back to East Forum', dir: 'back', target: 5 },
+          { x: 44, y: 47, label: 'Enter Curia Senate House', dir: 'in', target: 7 },
+          { x: 52, y: 63, label: 'North to Trajan’s Forum', dir: 'up', target: 8 },
+          { x: 64, y: 40, label: 'Climb Capitoline Hill', dir: 'up', target: 10 },
+          { x: 26, y: 67, label: 'South to Tiber Docks', dir: 'fwd', target: 12 }
         ],
         hotspots: [
           { id: 'basilica-julia', x: 20, y: 36, category: 'LAW COURTS', title: 'Basilica Julia', latin: 'Basilica Iulia',
@@ -790,14 +841,14 @@
           ]
         }
       },
-      // 6: Inside Curia Julia Senate Chamber (NEW)
+      // 7: Inside Curia Julia Senate Chamber
       {
-        id: 'curia-julia', num: '07', shortName: 'Curia Senate',
+        id: 'curia-julia', num: '08', shortName: 'Curia Senate',
         title: 'Inside the Curia Julia (Senate Chamber)', latin: 'Curia Iulia · Senatus Populusque Romanus', time: 'MIDDAY · 12:30',
-        image: 'station-17-curia-julia.jpg', audioFile: 'audio-7.mp3', soundProfile: 'senate',
+        image: 'station-17-curia-julia.jpg', audioFile: 'audio-8.mp3', soundProfile: 'senate',
         dustColor: 'rgba(255, 240, 206, 0.34)', initialPanX: 0.5,
         portals: [
-          { x: 50, y: 90, label: 'Exit to Roman Forum', dir: 'back', target: 5 }
+          { x: 50, y: 90, label: 'Exit to Roman Forum', dir: 'back', target: 6 }
         ],
         hotspots: [
           { id: 'curia-victory', x: 50, y: 31, category: 'SACRED EMBLEM', title: 'Gilded Statue & Altar of Victory', latin: 'Ara Victoriae',
@@ -828,16 +879,17 @@
           ]
         }
       },
-      // 7: Trajan's Forum
+      // 8: Trajan's Forum
       {
-        id: 'trajan-forum', num: '08', shortName: 'Trajan’s Forum',
+        id: 'trajan-forum', num: '09', shortName: 'Trajan’s Forum',
         title: 'Forum of Trajan & Trajan’s Market', latin: 'Forum Traiani · Mercatus Traiani', time: 'MIDDAY · 13:10',
-        image: 'station-8-trajan-forum.jpg', audioFile: 'audio-8.mp3', soundProfile: 'forum',
+        image: 'station-8-trajan-forum.jpg', audioFile: 'audio-9.mp3', soundProfile: 'forum',
         dustColor: 'rgba(255, 246, 224, 0.34)', initialPanX: 0.5,
         portals: [
-          { x: 18, y: 82, label: 'South to Roman Forum', dir: 'back', target: 5 },
-          { x: 86, y: 74, label: 'East to Baths of Trajan', dir: 'fwd', target: 2 },
-          { x: 46, y: 64, label: 'West to the Pantheon', dir: 'fwd', target: 16 }
+          { x: 18, y: 82, label: 'South to Roman Forum', dir: 'back', target: 6 },
+          { x: 76, y: 58, label: 'Slip into Subura Night Market', dir: 'fwd', target: 9 },
+          { x: 88, y: 78, label: 'East to Baths of Trajan', dir: 'fwd', target: 3 },
+          { x: 46, y: 64, label: 'West to the Pantheon', dir: 'fwd', target: 19 }
         ],
         hotspots: [
           { id: 'trajans-column', x: 30, y: 34, category: 'TRIUMPHAL COLUMN', title: 'Column of Trajan', latin: 'Columna Traiani (113 CE)',
@@ -848,7 +900,7 @@
             detail: 'Slaves formally freed in Rome are granted their legal manumission inside the Basilica Ulpia’s apse dedicated to the goddess Libertas.' },
           { id: 'trajans-market', x: 80, y: 46, category: 'COMMERCIAL COMPLEX', title: 'Trajan’s Market', latin: 'Mercatus Traiani',
             body: 'Carved straight into the excavated slope of the Quirinal Hill by genius architect Apollodorus of Damascus, these curved six-level red-brick arcades house over 150 vaulted offices, wine shops, spice stalls, and administrative halls.',
-            detail: 'Built from brick-faced Roman concrete rather than marble, its fireproof vaulted halls are often called the world’s first multi-story shopping and office complex.' },
+            detail: 'Just behind these brick terraces and Augustus’s towering stone firewall lies the gritty, lively Subura district—tap "Slip into Subura Night Market" to explore it after dark!' },
           { id: 'equus-traiani', x: 55, y: 56, category: 'MONUMENT', title: 'Gilded Equestrian Statue of Trajan', latin: 'Equus Traiani',
             body: 'Gleaming in the center of the marble forecourt sits a colossal gilded-bronze statue of Emperor Trajan on horseback—so breathtaking that two centuries later visiting Emperor Constantius II will despair of ever building anything to rival it.',
             detail: 'When Constantius boasted he would at least copy the horse, a Persian prince quipped: "First build a stable like this one!"' },
@@ -858,22 +910,61 @@
         ],
         citizen: {
           name: 'Apollonius, Bookseller & Scroll Copyist', role: 'Under the western portico of Trajan’s Forum',
-          opening: '“Fresh papyrus rolls of Tacitus and Juvenal! Step out of the sun—nothing in Alexandria or Antioch compares to the sheer scale of Trajan’s marble plaza, does it?”',
+          opening: '“Fresh papyrus rolls of Tacitus and Juvenal! Step out of the sun—just behind those curved brick market halls lies the roaring Subura, where Julius Caesar himself grew up before making his fortune.”',
           choices: [
             { label: '“Who designed those huge brick arcades on the hillside?”', reply: '“Apollodorus of Damascus—the same master engineer who bridged the Danube in timber and built the Baths of Trajan just east! He sliced away an entire ridge of the Quirinal Hill as high as that column.”' },
             { label: '“How do I reach the Pantheon from here?”', reply: '“Walk west past the twin libraries out onto the flat plain of the Campus Martius—you’ll spot Hadrian’s gilded bronze dome glittering above the colonnades.”' }
           ]
         }
       },
-      // 8: Capitoline Hill
+      // 9: Subura Night Market (NEW)
       {
-        id: 'capitoline', num: '09', shortName: 'Capitoline Hill',
+        id: 'subura-night', num: '10', shortName: 'Subura Night',
+        title: 'The Subura Market at Night', latin: 'Subura · Regio IV · After Dark', time: 'NIGHTFALL · 20:30',
+        image: 'station-20-subura-night.jpg', audioFile: 'audio-10.mp3', soundProfile: 'subura_night',
+        dustColor: 'rgba(255, 168, 86, 0.48)', initialPanX: 0.5,
+        portals: [
+          { x: 49, y: 58, label: 'West to Trajan’s Forum', dir: 'back', target: 8 },
+          { x: 18, y: 86, label: 'South to Baths of Trajan', dir: 'back', target: 3 }
+        ],
+        hotspots: [
+          { id: 'subura-firewall', x: 48, y: 14, category: 'MONUMENTAL BARRIER', title: '100-Foot Stone Firewall of Augustus', latin: 'Murus Fori Augusti',
+            body: 'Looming like a dark fortress cliff at the end of the alley is the 33-meter fireproof Peperino tufa wall Emperor Augustus built to separate the marble Imperial Forums from the frequent tenement fires and din of the Subura.',
+            detail: 'Only a single arched gateway (the Arco dei Pantani) pierces this massive barrier—remarkably, much of the wall still towers over modern Rome today.' },
+          { id: 'subura-vigiles', x: 61, y: 74, category: 'NIGHT WATCH', title: 'Roman Vigiles Patrol (Fire & Police)', latin: 'Cohortes Vigilum',
+            body: 'Two freedmen patrolmen of Rome’s 7,000-strong night watch stride down the damp basalt flags with a horn-paned bronze lantern and oak staves—watching for both tenement blazes and cutpurses.',
+            detail: 'Because Rome had no streetlights, wealthy citizens never walked the Subura at night without armed torch-bearing slaves; satirist Juvenal joked that going out to dinner without writing your will first was reckless.' },
+          { id: 'subura-stalls', x: 16, y: 66, category: 'NIGHT MARKET', title: 'Torchlit Meat, Fig & Produce Stalls', latin: 'Macellum Suburanum',
+            body: 'Beneath canvas awnings lit by smoky pine-resin torches, Subura butchers hang cured hams and sausages while produce vendors sell figs, onions, radishes, and cheap coarse wool tunics to late-shift laborers.',
+            detail: 'Because Julius Caesar’s traffic law bans heavy supply wagons during daylight, the Subura roars back to life after dusk as iron-rimmed delivery carts rumble over the basalt.' },
+          { id: 'subura-brazier', x: 35, y: 75, category: 'STREET FOOD', title: 'Charcoal Chestnut & Sausage Brazier', latin: 'Foculus Vialis',
+            body: 'Sparks dance above an iron tripod brazier glowing in the damp evening air as a street hawker roasts chestnuts, chickpeas, and spiced pork cuts for hungry passersby.',
+            detail: 'Open flames in crowded alleys are a constant headache for the Vigiles, who carry buckets, fire-hooks, and vinegar-soaked mats in their barracks.' },
+          { id: 'subura-shutters', x: 84, y: 24, category: 'NIGHTLIFE', title: 'Glowing Oil-Lit Tenement Windows', latin: 'Insulae Suburanae',
+            body: 'Warm olive-oil lamps flicker behind timber shutters four stories up in the crooked, overhanging brick tenements—home to shoemakers, blacksmiths, ironmongers, barbers, and Rome’s rowdiest nightlife.',
+            detail: 'Even the young Julius Caesar lived right here in a modest townhouse in the Subura long before he conquered Gaul.' },
+          { id: 'subura-balconies', x: 20, y: 18, category: 'URBAN DENSITY', title: 'Overhanging Timber Balconies & Wet Flags', latin: 'Maeniana et Silex',
+            body: 'Wooden upper balconies jut so close across the narrow alley that neighbors can nearly shake hands from opposite windows, while wet basalt slabs reflect the amber flare of wall torches.',
+            detail: 'Walking right under upper windows after dark carries a notorious Roman hazard: lazy tenants illegally tossing chamber-pot slops into the street!' }
+        ],
+        citizen: {
+          name: 'Celer, Watchman of the Fourth Cohort of Vigiles', role: 'Holding a bronze lantern on the Subura beat',
+          opening: '“Keep your purse tucked inside your belt and step away from the overhangs, friend! A tenement fire broke out two alleys over last week from a knocked-over oil lamp—we’re checking every brazier tonight.”',
+          choices: [
+            { label: '“Why is there a giant dark cliff wall blocking the end of the street?”', reply: '“Augustus’s firewall! Built of volcanic stone that won’t crack in flames so when a five-story timber block goes up in the Subura, the marble temples on the far side stay untouched.”' },
+            { label: '“Isn’t the city supposed to be quiet after dark?”', reply: '“Quiet? Wait another hour until the grain wagons and marble carts roll in from the gates—they’re banned by day, so half of Rome can’t sleep for the rattling wheels and cursing mule-drivers!”' }
+          ]
+        }
+      },
+      // 10: Capitoline Hill
+      {
+        id: 'capitoline', num: '11', shortName: 'Capitoline Hill',
         title: 'Capitoline Hill & Temple of Jupiter', latin: 'Area Capitolina · Capitolium', time: 'EARLY AFTERNOON · 13:50',
-        image: 'station-9-capitoline.jpg', audioFile: 'audio-9.mp3', soundProfile: 'hilltop',
+        image: 'station-9-capitoline.jpg', audioFile: 'audio-11.mp3', soundProfile: 'hilltop',
         dustColor: 'rgba(255, 240, 200, 0.36)', initialPanX: 0.52,
         portals: [
-          { x: 26, y: 78, label: 'Descend to Roman Forum', dir: 'back', target: 5 },
-          { x: 12, y: 66, label: 'North to the Pantheon', dir: 'fwd', target: 16 }
+          { x: 26, y: 78, label: 'Descend to Roman Forum', dir: 'back', target: 6 },
+          { x: 12, y: 66, label: 'North to the Pantheon', dir: 'fwd', target: 19 }
         ],
         hotspots: [
           { id: 'temple-jupiter', x: 78, y: 36, category: 'SUPREME SANCTUARY', title: 'Temple of Jupiter Optimus Maximus', latin: 'Aedes Iovis Optimi Maximi',
@@ -904,16 +995,16 @@
           ]
         }
       },
-      // 9: Circus Maximus
+      // 11: Circus Maximus
       {
-        id: 'circus-maximus', num: '10', shortName: 'Circus Maximus',
+        id: 'circus-maximus', num: '12', shortName: 'Circus Maximus',
         title: 'Palatine Terrace & Circus Maximus', latin: 'Vallis Murcia · Circus Maximus', time: 'AFTERNOON · 14:30',
-        image: 'station-10-circus-maximus.jpg', audioFile: 'audio-10.mp3', soundProfile: 'circus',
+        image: 'station-10-circus-maximus.jpg', audioFile: 'audio-12.mp3', soundProfile: 'circus',
         dustColor: 'rgba(255, 226, 174, 0.48)', initialPanX: 0.55,
         portals: [
-          { x: 18, y: 76, label: 'North to Eastern Forum', dir: 'back', target: 4 },
-          { x: 43, y: 42, label: 'West to Tiber Docks', dir: 'fwd', target: 10 },
-          { x: 76, y: 24, label: 'Climb the Aventine Hill', dir: 'up', target: 15 }
+          { x: 18, y: 76, label: 'North to Eastern Forum', dir: 'back', target: 5 },
+          { x: 43, y: 42, label: 'West to Tiber Docks', dir: 'fwd', target: 12 },
+          { x: 76, y: 24, label: 'Climb the Aventine Hill', dir: 'up', target: 18 }
         ],
         hotspots: [
           { id: 'chariot-race', x: 72, y: 74, category: 'SPECTACLE', title: 'Four-Horse Quadriga Chariot Race', latin: 'Ludi Circenses',
@@ -944,18 +1035,18 @@
           ]
         }
       },
-      // 10: Tiber Docks
+      // 12: Tiber Docks
       {
-        id: 'tiber', num: '11', shortName: 'Tiber Docks',
+        id: 'tiber', num: '13', shortName: 'Tiber Docks',
         title: 'Forum Boarium & Tiber Docks', latin: 'Forum Boarium · Portus Tiberinus', time: 'AFTERNOON · 15:15',
-        image: 'station-4-tiber.jpg', audioFile: 'audio-11.mp3', soundProfile: 'tiber',
+        image: 'station-4-tiber.jpg', audioFile: 'audio-13.mp3', soundProfile: 'tiber',
         dustColor: 'rgba(245, 226, 178, 0.38)', initialPanX: 0.52,
         portals: [
-          { x: 14, y: 84, label: 'North to Roman Forum', dir: 'back', target: 5 },
-          { x: 52, y: 82, label: 'East to Circus Maximus', dir: 'fwd', target: 9 },
-          { x: 86, y: 82, label: 'Sail Downriver to Port of Ostia', dir: 'fwd', target: 11 },
-          { x: 79, y: 45, label: 'Cross Bridge to Transtiberim', dir: 'fwd', target: 12 },
-          { x: 64, y: 74, label: 'Climb Aventine Hill', dir: 'up', target: 15 }
+          { x: 14, y: 84, label: 'North to Roman Forum', dir: 'back', target: 6 },
+          { x: 52, y: 82, label: 'East to Circus Maximus', dir: 'fwd', target: 11 },
+          { x: 86, y: 82, label: 'Sail Downriver to Port of Ostia', dir: 'fwd', target: 13 },
+          { x: 79, y: 45, label: 'Cross Bridge to Transtiberim', dir: 'fwd', target: 14 },
+          { x: 64, y: 74, label: 'Climb Aventine Hill', dir: 'up', target: 18 }
         ],
         hotspots: [
           { id: 'hercules-victor', x: 22, y: 28, category: 'TEMPLE', title: 'Temple of Hercules Victor', latin: 'Aedes Herculis Victoris',
@@ -986,14 +1077,14 @@
           ]
         }
       },
-      // 11: Port of Ostia & Portus (NEW)
+      // 13: Port of Ostia
       {
-        id: 'port-ostia', num: '12', shortName: 'Port of Ostia',
+        id: 'port-ostia', num: '14', shortName: 'Port of Ostia',
         title: 'Port of Ostia & Imperial Portus', latin: 'Portus Augusti et Traiani · Ostia', time: 'AFTERNOON · 15:45',
-        image: 'station-18-port-ostia.jpg', audioFile: 'audio-12.mp3', soundProfile: 'ostia',
+        image: 'station-18-port-ostia.jpg', audioFile: 'audio-14.mp3', soundProfile: 'ostia',
         dustColor: 'rgba(240, 245, 250, 0.36)', initialPanX: 0.48,
         portals: [
-          { x: 32, y: 66, label: 'Sail Upriver to Rome’s Tiber Docks', dir: 'back', target: 10 }
+          { x: 32, y: 66, label: 'Sail Upriver to Rome’s Tiber Docks', dir: 'back', target: 12 }
         ],
         hotspots: [
           { id: 'ostia-pharos', x: 27, y: 26, category: 'LIGHTHOUSE', title: 'The Pharos of Claudius', latin: 'Pharus Portus Augusti',
@@ -1024,16 +1115,17 @@
           ]
         }
       },
-      // 12: Transtiberim Alley
+      // 14: Transtiberim Alley
       {
-        id: 'transtiberim', num: '13', shortName: 'Transtiberim',
+        id: 'transtiberim', num: '15', shortName: 'Transtiberim',
         title: 'Transtiberim Alley & Insulae', latin: 'Regio XIV Transtiberim · West Bank', time: 'LATE AFTERNOON · 16:30',
-        image: 'station-5-transtiberim.jpg', audioFile: 'audio-13.mp3', soundProfile: 'transtiberim',
+        image: 'station-5-transtiberim.jpg', audioFile: 'audio-15.mp3', soundProfile: 'transtiberim',
         dustColor: 'rgba(255, 198, 128, 0.5)', initialPanX: 0.5,
         archMode: 'insula',
         portals: [
-          { x: 52, y: 54, label: 'Cross Back to Tiber Docks', dir: 'back', target: 10 },
-          { x: 24, y: 78, label: 'Walk to the Corner Tavern', dir: 'fwd', target: 13 }
+          { x: 52, y: 54, label: 'Cross Back to Tiber Docks', dir: 'back', target: 12 },
+          { x: 24, y: 78, label: 'Walk to the Corner Tavern', dir: 'fwd', target: 15 },
+          { x: 82, y: 76, label: 'Step Inside the Bakery', dir: 'in', target: 17 }
         ],
         hotspots: [
           { id: 'insula-tenements', x: 43, y: 26, category: 'HOUSING', title: 'Five-Story Brick & Timber Insulae', latin: 'Insulae (Apartment Blocks)',
@@ -1042,8 +1134,8 @@
           { id: 'thermopolium', x: 22, y: 67, category: 'STREET FOOD', title: 'Thermopolium Hot-Food Counter', latin: 'Thermopolium / Popina',
             body: 'Because upper-floor apartments have no kitchens or chimneys, working families eat here every evening. Deep terracotta dolia jars sunk into a masonry L-shaped counter keep lentil porridge, chickpea stew, pork sausages, and spiced warm wine ready to ladle.',
             detail: 'Tap "Walk to the Corner Tavern" just ahead to visit the neighborhood’s busiest wine bar and step right inside!' },
-          { id: 'pistrinum-bakery', x: 86, y: 66, category: 'FOOD & TRADE', title: 'Neighborhood Bakery (Pistrinum)', latin: 'Pistrinum',
-            body: 'Woodsmoke drifts out of the vaulted brick oven as bakers pull round, eight-scored panis quadratus loaves onto the stone counter. Inside the dim back room, a blindfolded mule turns a volcanic-stone mill grinding wheat into flour.',
+          { id: 'pistrinum-bakery', x: 86, y: 62, category: 'FOOD & TRADE', title: 'Neighborhood Bakery (Pistrinum)', latin: 'Pistrinum',
+            body: 'Woodsmoke drifts out of the vaulted brick oven as bakers pull round, eight-scored panis quadratus loaves onto the stone counter. Tap "Step Inside the Bakery" below to walk straight past the oven into the donkey-powered flour mill!',
             detail: 'Each loaf is scored into eight wedges for easy snapping—and often stamped with the baker’s mark to guarantee honest weight.' },
           { id: 'laundry-graffiti', x: 55, y: 36, category: 'URBAN TEXTURE', title: 'Drying Linen & Red-Ochre Graffiti', latin: 'Dipinti & Alley Life',
             body: 'Linen tunics dry on ropes slung between overhanging wooden balconies while faded red-ochre painted notices (dipinti) on chipped stucco advertise apartment rentals, lost pots, and gladiator bills.',
@@ -1054,22 +1146,22 @@
         ],
         citizen: {
           name: 'Livia, Thermopolium Keeper', role: 'Ladling lentil & fennel stew on the west bank',
-          opening: '“Evening! Fresh lentil stew with garum, roasted pork belly, and warm honeyed wine—or if you want to sit down over dice and cured ham, head ten paces down to the corner tavern!”',
+          opening: '“Evening! Fresh lentil stew with garum and warm honeyed wine—or step straight across the lane into the pistrinum bakery to watch the donkeys grinding fresh wheat flour!”',
           choices: [
             { label: '“What is living on the top floor of an insula like?”', reply: '“Cheap—until August turns the roof tiles into a baking oven. My brother pays a third of what the first-floor tailor pays, but he hauls every drop of water up eighty creaking steps.”' },
             { label: '“Inspect the 5-Story Insula Cross-Section →”', action: 'openArch', reply: 'Opening cross-section...' }
           ]
         }
       },
-      // 13: Roman Corner Tavern Exterior (NEW)
+      // 15: Roman Corner Tavern Exterior
       {
-        id: 'tavern-outside', num: '14', shortName: 'Roman Tavern',
-        title: 'Corner Tavern & Wine Bar (Exterior)', latin: 'Popina et Taberna · Transtiberim', time: 'LATE AFTERNOON · 16:55',
-        image: 'station-13-tavern-outside.jpg', audioFile: 'audio-14.mp3', soundProfile: 'tavern',
+        id: 'tavern-outside', num: '16', shortName: 'Roman Tavern',
+        title: 'Corner Tavern & Wine Bar (Exterior)', latin: 'Popina et Taberna · Transtiberim', time: 'LATE AFTERNOON · 16:50',
+        image: 'station-13-tavern-outside.jpg', audioFile: 'audio-16.mp3', soundProfile: 'tavern',
         dustColor: 'rgba(255, 206, 138, 0.46)', initialPanX: 0.48,
         portals: [
-          { x: 16, y: 84, label: 'Back to Transtiberim Alley', dir: 'back', target: 12 },
-          { x: 52, y: 48, label: 'Step Inside the Tavern', dir: 'in', target: 14 }
+          { x: 16, y: 84, label: 'Back to Transtiberim Alley', dir: 'back', target: 14 },
+          { x: 52, y: 48, label: 'Step Inside the Tavern', dir: 'in', target: 16 }
         ],
         hotspots: [
           { id: 'tavern-fresco', x: 44, y: 40, category: 'STREET SIGNAGE', title: 'Painted Grapevine & Amphora Sign', latin: 'Signum Tabernae',
@@ -1100,14 +1192,14 @@
           ]
         }
       },
-      // 14: Inside the Roman Tavern (NEW)
+      // 16: Inside the Roman Tavern
       {
-        id: 'tavern-inside', num: '15', shortName: 'Inside Tavern',
-        title: 'Inside the Roman Tavern', latin: 'Popina · Triclinium Plebeium', time: 'LATE AFTERNOON · 17:15',
-        image: 'station-14-tavern-inside.jpg', audioFile: 'audio-15.mp3', soundProfile: 'tavern',
+        id: 'tavern-inside', num: '17', shortName: 'Inside Tavern',
+        title: 'Inside the Roman Tavern', latin: 'Popina · Triclinium Plebeium', time: 'LATE AFTERNOON · 17:10',
+        image: 'station-14-tavern-inside.jpg', audioFile: 'audio-17.mp3', soundProfile: 'tavern',
         dustColor: 'rgba(255, 186, 114, 0.48)', initialPanX: 0.5,
         portals: [
-          { x: 12, y: 42, label: 'Step Out to the Street', dir: 'back', target: 13 }
+          { x: 12, y: 42, label: 'Step Out to the Street', dir: 'back', target: 15 }
         ],
         hotspots: [
           { id: 'tavern-in-counter', x: 25, y: 55, category: 'BAR & DOLIA', title: 'Sunken Dolia Counter & Wine Pitchers', latin: 'Dolia Defossa',
@@ -1131,23 +1223,61 @@
         ],
         citizen: {
           name: 'Vibia, Tavern Keeper’s Wife', role: 'Carrying warm wine jugs past the dice table',
-          opening: '“Pull up a stool before the dock shift packs the room! Today we’ve got Lucanian sausage, lentil stew with garum and leek, warm honeyed wine, and fresh sesame flatbread straight from the oven across the lane.”',
+          opening: '“Pull up a stool before the dock shift packs the room! Today we’ve got Lucanian sausage, lentil stew with garum and leek, warm honeyed wine, and fresh sesame flatbread straight from the bakery across the lane.”',
           choices: [
             { label: '“What is that little lighted shrine on the brick pillar?”', reply: '“Our Lararium! Every morning before we unbar the street shutters I pour a drop of wine and light a lamp to the Lares and Mercury—keeps away fires, bad debts, and brawls.”' },
             { label: '“Do people actually eat most of their hot meals here?”', reply: '“Almost everyone in the upper flats! You can’t fit a hearth in a timber fourth-floor garret without burning down the whole block, so half of Transtiberim eats at our tables every night.”' }
           ]
         }
       },
-      // 15: Aventine Hill
+      // 17: Inside Roman Bakery (NEW)
       {
-        id: 'aventine', num: '16', shortName: 'Aventine Hill',
+        id: 'bakery-inside', num: '18', shortName: 'Roman Bakery',
+        title: 'Inside the Roman Bakery (Pistrinum)', latin: 'Pistrinum · Molae et Furnus', time: 'LATE AFTERNOON · 17:20',
+        image: 'station-21-bakery.jpg', audioFile: 'audio-18.mp3', soundProfile: 'bakery',
+        dustColor: 'rgba(255, 232, 198, 0.52)', initialPanX: 0.48,
+        portals: [
+          { x: 21, y: 42, label: 'Exit to Transtiberim Alley', dir: 'back', target: 14 }
+        ],
+        hotspots: [
+          { id: 'bakery-mills', x: 22, y: 62, category: 'MILLING ENGINE', title: 'Donkey-Turned Basalt Rotary Mills', latin: 'Molae Asinariae',
+            body: 'Roman bakeries mill their own fresh grain on site every morning: blindfolded donkeys walk in steady circles around hourglass-shaped mills carved from rough volcanic leucitite basalt, grinding Egyptian wheat poured into the top hopper into fine flour catching in the wooden trough below.',
+            detail: 'Tiny microscopic grit abraded off the volcanic basalt millstones ends up in Roman bread—archaeologists can literally spot the worn tooth enamel on ancient Roman skeletons!' },
+          { id: 'bakery-scoring', x: 62, y: 68, category: 'BAKING CRAFT', title: 'Scoring Eight-Wedged Panis Quadratus', latin: 'Panis Quadratus',
+            body: 'Flour-dusted bakers knead sourdough starter in heavy wooden troughs, shape round loaves, tie string around the waist for a neat rim, and score eight radial wedges into the top so families can snap off portions without a knife.',
+            detail: 'Rome boasts over 250 commercial bakeries (pistrina), organized into a powerful state-backed guild (Collegium Pistorum) essential to keeping the capital fed.' },
+          { id: 'bakery-oven', x: 88, y: 52, category: 'WOOD-FIRED HEARTH', title: 'Domed Brick Oven & Wooden Peel', latin: 'Furnus Panarius',
+            body: 'A master baker slides a long-handled wooden peel deep into the glowing masonry dome—first heated with crackling oak faggots, then swept clean of ash so retained radiant brick heat bakes dozens of crusty loaves evenly.',
+            detail: 'Notice the firewood stacked neatly underneath the oven arch to dry out thoroughly before the pre-dawn firing.' },
+          { id: 'bakery-loaves', x: 91, y: 74, category: 'DAILY BREAD', title: 'Cooling Table of Stamped Loaves', latin: 'Panis Siligineus & Cibarius',
+            body: 'Fresh golden loaves cool on timber boards ready for street buyers: white refined wheat bread (siligineus) for wealthy tables, hearty wholemeal (cibarius) for laborers, and barley bread for the poorest.',
+            detail: 'Many loaves were stamped with the master baker’s bronze seal—both as an advertisement and so city magistrates could trace short-weight fraud!' },
+          { id: 'bakery-rafters', x: 48, y: 18, category: 'ATMOSPHERE', title: 'Drying Grain Sheaves & Swirling Flour', latin: 'Triticum et Far',
+            body: 'Sunbeams slicing through the open street doorway illuminate dense clouds of floating flour dust and woodsmoke drifting up into soot-darkened rafters hung with sample wheat sheaves and wicker sifting baskets.',
+            detail: 'Working in a Roman pistrinum was hot, exhausting labor—bakers started long before dawn so warm bread was ready when Rome woke at sunrise.' },
+          { id: 'bakery-doorway', x: 21, y: 31, category: 'STREET ACCESS', title: 'Wide Arched Alley Entrance', latin: 'Ostium Pistrini',
+            body: 'The wide arched entrance lets pack mules haul 60-pound grain sacks straight from the Tiber river warehouses into the milling floor while allowing stifling oven heat to vent out into the lane.',
+            detail: 'Tap "Exit to Transtiberim Alley" below to step back out into the sunlit cobblestone street.' }
+        ],
+        citizen: {
+          name: 'Marcus Vergilius, Master Baker (Pistor)', role: 'Dusting flour from his forearms beside the oven',
+          opening: '“Mind the donkey on your left—she’s blindfolded so she won’t get dizzy walking circles all day! Fresh eight-wedge sourdough coming off the brick right now—smell that crust?”',
+          choices: [
+            { label: '“Why do you score every single loaf into eight neat wedges?”', reply: '“Easy to snap and share at a tavern table or on the docks without needing a knife! Plus my bronze stamp goes right on top so the market inspector knows every loaf weighs an honest pound.”' },
+            { label: '“Where does all your wheat come from?”', reply: '“Half from Egypt via Portus and Ostia, the rest from Sicily and North Africa. We mill it fresh every morning—once wheat sits ground too long, weevils and damp ruin the batch.”' }
+          ]
+        }
+      },
+      // 18: Aventine Hill
+      {
+        id: 'aventine', num: '19', shortName: 'Aventine Hill',
         title: 'Aventine Hill: Diana & Patrician Domus', latin: 'Mons Aventinus · Regio XIII', time: 'GOLDEN HOUR · 17:45',
-        image: 'station-11-aventine.jpg', audioFile: 'audio-16.mp3', soundProfile: 'aventine',
+        image: 'station-11-aventine.jpg', audioFile: 'audio-19.mp3', soundProfile: 'aventine',
         dustColor: 'rgba(255, 212, 146, 0.44)', initialPanX: 0.5,
         archMode: 'domus',
         portals: [
-          { x: 50, y: 62, label: 'Descend to Tiber Docks', dir: 'back', target: 10 },
-          { x: 22, y: 74, label: 'Down to Circus Maximus', dir: 'fwd', target: 9 }
+          { x: 50, y: 62, label: 'Descend to Tiber Docks', dir: 'back', target: 12 },
+          { x: 22, y: 74, label: 'Down to Circus Maximus', dir: 'fwd', target: 11 }
         ],
         hotspots: [
           { id: 'temple-diana', x: 15, y: 34, category: 'ANCIENT SANCTUARY', title: 'Temple of Diana Aventinensis', latin: 'Aedes Dianae',
@@ -1175,21 +1305,22 @@
           ]
         }
       },
-      // 16: The Pantheon Exterior
+      // 19: The Pantheon Exterior
       {
-        id: 'pantheon', num: '17', shortName: 'The Pantheon',
-        title: 'The Pantheon & Campus Martius', latin: 'Pantheum · Campus Martius', time: 'SUNSET · 18:15',
-        image: 'station-12-pantheon.jpg', audioFile: 'audio-17.mp3', soundProfile: 'pantheon',
+        id: 'pantheon', num: '20', shortName: 'The Pantheon',
+        title: 'The Pantheon & Campus Martius', latin: 'Pantheum · Campus Martius', time: 'SUNSET · 18:10',
+        image: 'station-12-pantheon.jpg', audioFile: 'audio-20.mp3', soundProfile: 'pantheon',
         dustColor: 'rgba(255, 206, 138, 0.46)', initialPanX: 0.5,
         portals: [
-          { x: 50, y: 58, label: 'Enter Inside the Pantheon', dir: 'in', target: 17 },
-          { x: 86, y: 80, label: 'East to Trajan’s Forum', dir: 'back', target: 7 },
-          { x: 16, y: 80, label: 'South to Capitoline Hill', dir: 'back', target: 8 }
+          { x: 50, y: 58, label: 'Enter Inside the Pantheon', dir: 'in', target: 20 },
+          { x: 16, y: 66, label: 'NW to Hadrian’s Mausoleum', dir: 'fwd', target: 21 },
+          { x: 86, y: 80, label: 'East to Trajan’s Forum', dir: 'back', target: 8 },
+          { x: 24, y: 84, label: 'South to Capitoline Hill', dir: 'back', target: 10 }
         ],
         hotspots: [
           { id: 'pantheon-dome', x: 50, y: 11, category: 'ENGINEERING MARVEL', title: 'Gilded Bronze-Tiled Concrete Dome', latin: 'Cupola Panthei (125 CE)',
             body: 'Completed just twenty years ago under Emperor Hadrian, this 142-foot unreinforced concrete dome is the largest on earth—crowned outside in gleaming gilded bronze roof tiles catching the sunset and pierced inside by a 27-foot open oculus.',
-            detail: 'Tap "Enter Inside the Pantheon" right on the bronze doors below to step beneath the soaring coffered vault!' },
+            detail: 'Tap "Enter Inside the Pantheon" right on the bronze doors below to step beneath the soaring coffered vault, or stroll northwest to Hadrian’s brand-new Mausoleum!' },
           { id: 'pantheon-portico', x: 50, y: 38, category: 'MONOLITHS', title: 'Egyptian Granite Portico & Bronze Eagle', latin: 'Pronaos et Fastigium',
             body: 'Sixteen single-piece columns of grey and rose granite—each weighing 60 tons—were quarried in Egypt’s Eastern Desert, dragged to the Nile, shipped across the Mediterranean, and barged up the Tiber to form this monumental porch.',
             detail: 'Though rebuilt completely by Hadrian, he modestly kept Marcus Agrippa’s original dedication across the frieze and added a gilded bronze eagle in the pediment.' },
@@ -1201,25 +1332,25 @@
             detail: 'That theatrical reveal—entering a classical rectangular porch only to emerge beneath a cosmic spherical dome—was pure Roman architectural showmanship.' },
           { id: 'campus-strollers', x: 67, y: 78, category: 'EVENING LIFE', title: 'Campus Martius Evening Crowds', latin: 'Campus Martius',
             body: 'At sunset, families, senators, and market vendors gather across the travertine flagstones of the Campus Martius—surrounded by the Baths of Agrippa, the Stadium of Domitian, and marble porticos glowing in the last warm light of 145 CE.',
-            detail: 'Step straight through the portico doors to see the sunlit oculus beam inside the rotunda.' }
+            detail: 'A short walk northwest across the Tiber brings you to the Pons Aelius and Emperor Hadrian’s towering new Mausoleum.' }
         ],
         citizen: {
           name: 'Decimus, Bronze-Worker of the Campus Martius', role: 'Admiring the sunset glare off Hadrian’s dome',
-          opening: '“Never gets old watching the sunset hit those gilded bronze roof tiles, does it? Step inside through the bronze doors before dusk—the evening sunbeam sliding across the marble coffers will stop you in your tracks.”',
+          opening: '“Never gets old watching the sunset hit those gilded bronze roof tiles, does it? Step inside through the bronze doors—or walk northwest to the river to see Hadrian’s brand-new white marble Mausoleum that Antoninus just finished six years ago!”',
           choices: [
             { label: '“How did they ever move those massive granite columns from Egypt?”', reply: '“Special double-hulled barges down the Nile and across the sea to Portus, then rollers, oxen, and giant timber cranes right up from the Tiber. Not a single crack in any of the sixteen shafts!”' },
             { label: '“What happens inside when it rains through the roof hole?”', reply: '“The marble floor is subtly domed with tiny hidden bronze drains—raindrops fall straight through the oculus like silver threads and vanish without ever pooling.”' }
           ]
         }
       },
-      // 17: Inside the Pantheon Rotunda (NEW)
+      // 20: Inside the Pantheon Rotunda
       {
-        id: 'pantheon-inside', num: '18', shortName: 'Inside Pantheon',
-        title: 'Inside the Pantheon Rotunda', latin: 'Rotunda Panthei · Oculus et Cupola', time: 'SUNSET · 18:35',
-        image: 'station-16-pantheon-inside.jpg', audioFile: 'audio-18.mp3', soundProfile: 'pantheon_in',
+        id: 'pantheon-inside', num: '21', shortName: 'Inside Pantheon',
+        title: 'Inside the Pantheon Rotunda', latin: 'Rotunda Panthei · Oculus et Cupola', time: 'SUNSET · 18:25',
+        image: 'station-16-pantheon-inside.jpg', audioFile: 'audio-21.mp3', soundProfile: 'pantheon_in',
         dustColor: 'rgba(255, 224, 162, 0.42)', initialPanX: 0.5,
         portals: [
-          { x: 18, y: 84, label: 'Exit to Pantheon Forecourt', dir: 'back', target: 16 }
+          { x: 18, y: 84, label: 'Exit to Pantheon Forecourt', dir: 'back', target: 19 }
         ],
         hotspots: [
           { id: 'pantheon-in-oculus', x: 50, y: 12, category: 'COSMIC ENGINEERING', title: 'The Coffered Dome & Open Oculus', latin: 'Oculus et Lacunaria',
@@ -1239,7 +1370,7 @@
             detail: 'Emperor Hadrian himself occasionally held formal imperial court right here beneath the dome to dramatize Rome’s cosmic authority.' },
           { id: 'pantheon-in-attic', x: 76, y: 34, category: 'INTERIOR DESIGN', title: 'Polychrome Marble Attic Band', latin: 'Zona Attica',
             body: 'Above the lower Corinthian order runs an ornate attic band inlaid with purple porphyry pilasters, yellow-and-pink marble panels, and rhythmic pedimented blind windows leading the eye upward into the geometry of the dome.',
-            detail: 'With all 18 locations unlocked—from Ostia’s harbour to Transtiberim’s tavern and Hadrian’s dome—open the 🗺️ Atlas anytime to revisit your favorite corner of 145 CE Rome.' }
+            detail: 'Step back outside onto the forecourt to walk northwest to Hadrian’s Mausoleum on the Tiber.' }
         ],
         citizen: {
           name: 'Gaius Flavius, Imperial Architect’s Apprentice', role: 'Sketching the sunlit oculus on a wax tablet',
@@ -1249,10 +1380,66 @@
             { label: '“What happens on the anniversary of Rome’s founding?”', reply: '“On April 21st at noon, the sunbeam from the oculus hits the exact bronze doorway arch—so when the Emperor walks inside, he steps straight into a spotlight from heaven!”' }
           ]
         }
+      },
+      // 21: Hadrian's Mausoleum & Pons Aelius (NEW)
+      {
+        id: 'hadrian-mausoleum', num: '22', shortName: 'Hadrian’s Tomb',
+        title: 'Mausoleum of Hadrian & Pons Aelius', latin: 'Moles Hadriani · Pons Aelius (139 CE)', time: 'GOLDEN HOUR · 18:45',
+        image: 'station-22-hadrian-mausoleum.jpg', audioFile: 'audio-22.mp3', soundProfile: 'mausoleum',
+        dustColor: 'rgba(255, 214, 152, 0.45)', initialPanX: 0.5,
+        portals: [
+          { x: 20, y: 86, label: 'SE to the Pantheon', dir: 'back', target: 19 },
+          { x: 82, y: 86, label: 'South along Tiber to Transtiberim', dir: 'fwd', target: 14 }
+        ],
+        hotspots: [
+          { id: 'mausoleum-quadriga', x: 50, y: 12, category: 'IMPERIAL SUMMIT', title: 'Gilded Bronze Quadriga of Hadrian', latin: 'Quadriga Solis Hadriani',
+            body: 'Soaring nearly 160 feet above the Tiber leaps a colossal gilded-bronze four-horse chariot driven by the deified Emperor Hadrian as the Sun God—catches the final golden rays of sunset across the entire Campus Martius.',
+            detail: 'Completed by Antoninus Pius just six years ago in 139 CE, this gleaming marble tomb will survive the fall of Rome by being converted into the medieval fortress of Castel Sant’Angelo.' },
+          { id: 'mausoleum-drum', x: 50, y: 35, category: 'BRAND-NEW MONUMENT', title: 'Cypress-Crowned Marble Rotunda', latin: 'Moles Hadriani',
+            body: 'Clad head-to-toe in razor-sharp white Parian marble panels, fluted pilasters, and a lush planted hilltop grove of dark green evergreen cypresses, this vast cylindrical drum intentionally outscales the older Mausoleum of Augustus across the river.',
+            detail: 'Inside winds a massive brick-and-marble spiral ramp climbing gently up to the central burial chamber holding the porphyry ash urns of Hadrian, Sabina, and future Antonine emperors.' },
+          { id: 'mausoleum-podium', x: 50, y: 50, category: 'BASE & RELIEFS', title: 'Carved Marble Podium & Gilded Railings', latin: 'Basis Mausolei',
+            body: 'The circular drum rests atop a colossal 285-foot square marble podium carved with bull-skull bucrania friezes, gilded bronze peacocks along the perimeter balustrade, and imperial funerary inscriptions.',
+            detail: 'Look at the dark entrance portal dead-center: bronze gates guard the cool subterranean corridor leading to the imperial tomb.' },
+          { id: 'pons-aelius', x: 71, y: 48, category: 'IMPERIAL BRIDGE', title: 'Pons Aelius & Bronze Parapet Statues', latin: 'Pons Aelius (134 CE)',
+            body: 'Built specifically by Hadrian to create a grand ceremonial approach from the Campus Martius directly to his tomb, this gleaming white travertine five-arch bridge is lined with classical bronze statues and ornate iron-grille balustrades.',
+            detail: 'Centuries later Bernini will replace these pagan bronze statues with marble angels, renaming the crossing Ponte Sant’Angelo.' },
+          { id: 'bridge-strollers', x: 44, y: 76, category: 'EVENING STROLL', title: 'Romans Crossing at Sunset', latin: 'Populus Romanus',
+            body: 'As evening cools the air above the Tiber, senators in purple-bordered togas, parents holding children’s hands, and citizens carrying market baskets stroll across the gleaming flagstones enjoying the breeze off the water.',
+            detail: 'Far from a sombre graveyard, Roman imperial mausoleums were set amid public parks and gardens meant to be admired every day.' },
+          { id: 'tiber-skiffs', x: 90, y: 70, category: 'RIVER VIEW', title: 'Muddy Tiber & River Skiffs', latin: 'Tiberis · Linter',
+            body: 'Below the gleaming marble parapets, small wooden fishing boats and covered river ferries glide quietly past the travertine embankments heading south toward Transtiberim and the docks.',
+            detail: 'With all 22 locations explored—from Ostia’s lighthouse to the Colosseum, Ludus Magnus, Subura night market, and Hadrian’s brand-new tomb—open the 🗺️ Atlas anytime to revisit your favorite corner of 145 CE Rome.' }
+        ],
+        citizen: {
+          name: 'Servius, Retired Praetorian Guard', role: 'Leaning on the travertine bridge balustrade watching the river',
+          opening: '“Six years since we carried Hadrian’s ashes across this very bridge and laid them inside that marble drum. Folks grumbled about him while he lived, yet nobody can look at this tomb and the Pantheon and say he didn’t leave Rome magnificent.”',
+          choices: [
+            { label: '“What is inside that huge cylindrical marble drum?”', reply: '“Solid Roman concrete pierced by a wide spiral ramp winding all the way up to the heart of the burial vault—wide enough for a full funeral procession and lined in gleaming marble.”' },
+            { label: '“Why plant live cypress trees all over the top of a tomb?”', reply: '“Ancient Etruscan and Roman custom—evergreens signify eternity, just like Augustus’s older mausoleum upriver. Plus when the evening breeze hits those pines and cypresses, it smells like the Alban Hills!”' }
+          ]
+        }
       }
     ];
 
     const ARCH_MODES = {
+      ludus: {
+        eyebrow: 'GLADIATOR TRAINING GUIDE · LUDUS MAGNUS',
+        title: 'The 5 Classic Roman Gladiator Classes',
+        sub: 'Tap each fighting style to see how Roman matchmakers paired contrasting armor and weapons for maximum drama.',
+        levels: [
+          { title: '1. Murmillo ("The Fish-Crested Heavy")', tag: 'Tall shield · Short gladius sword',
+            desc: 'Rome’s iconic heavy infantry fighter: wide-brimmed crested bronze helmet, quilted arm-guard (manica), short shin greave, massive curved rectangular scutum shield, and stabbing gladius. Usually paired against the nimble Thraex or Retiarius.' },
+          { title: '2. Retiarius ("The Net-Fighter")', tag: 'Trident, weighted net & dagger · No helmet',
+            desc: 'The fastest, most lightly armored gladiator—fighting bare-headed with only a bronze shoulder guard (galerus). He relies on footwork to entangle a heavily armored opponent with his cast net before striking with a three-pronged trident.' },
+          { title: '3. Secutor ("The Pursuer")', tag: 'Smooth egg-shaped helmet · Anti-net specialist',
+            desc: 'Built specifically to hunt the Retiarius: his smooth, crestless iron helmet has zero hooks for a net to snag on and only two tiny eyeholes to block trident prongs—making it brutally hot and stifling inside.' },
+          { title: '4. Thraex ("The Thracian")', tag: 'Curved sica blade · Small square shield',
+            desc: 'Equipped with tall greaves covering both legs, a griffin-crested helmet, a compact square buckler, and a wickedly angled curved sword (sica) engineered to reach around an opponent’s heavy shield and slash exposed flanks.' },
+          { title: '5. Provocator ("The Challenger")', tag: 'Breastplate · Fights only other Provocatores',
+            desc: 'The only class wearing a metal chest plate (cardiophylax) and fought exclusively in mirror matches against fellow Provocatores—opening afternoon gladiator bouts with disciplined, technical swordsmanship.' }
+        ]
+      },
       insula: {
         eyebrow: 'ARCHITECTURAL CUTAWAY · TRANSTIBERIM',
         title: 'Inside a 5-Story Roman Insula',
@@ -1308,20 +1495,21 @@
 
     const GLOSSARY = [
       ['Velarium', 'Retractable linen sun-awning rigged over the Colosseum by imperial sailors from the fleet at Misenum.'],
-      ['Hypocaust', 'Roman central heating system circulating furnace-heated air beneath raised marble floors and inside hollow wall tiles in bathhouses.'],
-      ['Strigil', 'Curved bronze scraper used by Roman bathers to lift olive oil, sweat, and street dust off the skin instead of soap.'],
-      ['Popina & Taberna', 'Neighborhood Roman wine bars and taverns serving spiced wine, stews, cured hams, and board games to working-class residents.'],
-      ['Lararium', 'Household or shop shrine honoring the protective Lares spirits with daily offerings of wine, crumbs, and a lit oil lamp.'],
+      ['Ludus Magnus & Rudis', 'Rome’s chief imperial gladiator training school beside the Colosseum, and the wooden practice sword (rudis) also awarded to freed champions.'],
+      ['Vigiles', 'Rome’s 7,000-strong night watch and fire brigade patrolling crowded districts like the Subura after dark with lanterns and buckets.'],
+      ['Pistrinum & Panis Quadratus', 'A commercial Roman mill-and-bakery where blindfolded donkeys turned volcanic basalt mills to bake eight-wedged round loaves.'],
+      ['Hypocaust & Strigil', 'Underfloor radiant heating in imperial bathhouses and the curved bronze scraper used with olive oil instead of soap.'],
+      ['Popina & Lararium', 'A neighborhood Roman tavern serving hot stews, wine, and dice games—always guarded by a lit household Lararium shrine.'],
       ['Curia Julia', 'The brick-and-marble Senate House in the Roman Forum where 600 senators debated beneath the gilded Statue of Victory.'],
       ['Horrea & Corbita', 'Monumental vaulted brick grain warehouses (horrea) at Portus and Ostia fed by ocean-going merchant freighters (corbitae).'],
+      ['Moles Hadriani', 'Emperor Hadrian’s colossal cypress-crowned marble mausoleum completed in 139 CE across the Pons Aelius (modern Castel Sant’Angelo).'],
       ['Oculus & Opus Sectile', 'The 27-foot open skylight at the Pantheon’s apex and the cut polychrome marble geometric paving glittering below it.'],
-      ['Via Sacra', 'The Sacred Way—Rome’s oldest ceremonial basalt road running from the Colosseum ridge through the Forum to the Capitoline.'],
       ['Domus vs. Insula', 'An inward-facing private townhouse of the wealthy (domus) versus the multi-story apartment tenement housing 90% of Romans (insula).']
     ];
 
     // --- State ---
     const safeLoadVisited = () => {
-      try { return new Set(JSON.parse(localStorage.getItem('rome145_v18_visited') || '[]')); }
+      try { return new Set(JSON.parse(localStorage.getItem('rome145_v22_visited') || '[]')); }
       catch (_) { return new Set(); }
     };
     const state = {
@@ -1443,6 +1631,10 @@
         else if (p === 'tavern') { addBand(440, 1.5, 0.26, 0.48, 0.38); addBand(980, 2.0, 0.15, 0.72, 0.42); addBand(2100, 3.2, 0.09, 1.15, 0.48); }
         else if (p === 'pantheon_in') { addBand(220, 3.8, 0.14, 0.10, 0.25); addBand(520, 4.0, 0.08, 0.16, 0.30); addBand(1200, 3.5, 0.04, 0.22, 0.25); }
         else if (p === 'ostia') { addBand(190, 0.8, 0.30, 0.12, 0.38); addBand(950, 1.3, 0.18, 0.28, 0.36); addBand(460, 1.6, 0.14, 0.22, 0.28); }
+        else if (p === 'ludus') { addBand(310, 1.5, 0.22, 0.45, 0.36); addBand(1350, 2.8, 0.12, 0.85, 0.44); addBand(640, 2.0, 0.14, 0.32, 0.30); }
+        else if (p === 'subura_night') { addBand(390, 1.6, 0.24, 0.36, 0.38); addBand(2300, 3.6, 0.11, 1.40, 0.52); addBand(180, 1.2, 0.14, 0.20, 0.25); }
+        else if (p === 'bakery') { addBand(220, 1.1, 0.22, 0.28, 0.30); addBand(1950, 3.2, 0.12, 1.25, 0.48); addBand(520, 1.9, 0.15, 0.34, 0.32); }
+        else if (p === 'mausoleum') { addBand(260, 0.9, 0.22, 0.14, 0.28); addBand(720, 1.1, 0.16, 0.18, 0.36); addBand(1450, 1.8, 0.10, 0.30, 0.30); }
         else { addBand(340, 1.8, 0.16, 0.18, 0.28); addBand(820, 2.4, 0.10, 0.30, 0.28); addBand(1650, 2.8, 0.06, 0.45, 0.3); }
       }
     }
@@ -1631,7 +1823,7 @@
 
     function openLandmark(h, btnEl) {
       state.visited.add(h.id);
-      try { localStorage.setItem('rome145_v18_visited', JSON.stringify([...state.visited])); } catch (_) {}
+      try { localStorage.setItem('rome145_v22_visited', JSON.stringify([...state.visited])); } catch (_) {}
       if (btnEl) btnEl.classList.add('visited');
       updateDiscoveryCount();
       $('drawer-category').textContent = h.category;
