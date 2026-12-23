@@ -4,187 +4,2429 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#14100c" />
-  <title>Ancient Rome — 145 CE | Pax Romana Walkthrough</title>
+  <title>Ancient Rome 145 CE — 3D Open-World Walkthrough</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #120e0a;
+      --panel: rgba(20, 15, 11, 0.84);
+      --panel-solid: #18120d;
+      --gold: #e2ad47;
+      --crimson: #8f2d24;
+      --text: #f5ecd8;
+      --muted: #bcab8e;
+      --border: rgba(226, 173, 71, 0.32);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none; touch-action: none;
+    }
+    .hidden { display: none !important; }
+
+    #game-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    }
+
+    /* Splash Overlay */
+    .splash {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at 50% 28%, rgba(62, 43, 24, 0.92), rgba(12, 9, 6, 0.98));
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      transition: opacity 0.45s ease; touch-action: manipulation;
+    }
+    .splash.fade-out { opacity: 0; pointer-events: none; }
+    .splash-card {
+      width: min(470px, 100%); background: rgba(22, 17, 12, 0.95);
+      border: 1px solid var(--border); border-radius: 18px; padding: 26px 22px;
+      text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    }
+    .eyebrow {
+      font-size: 11px; letter-spacing: 2px; font-weight: 700; color: var(--gold);
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .splash-card h1 {
+      font-family: 'Cinzel', Georgia, serif; font-size: clamp(26px, 6vw, 36px);
+      margin: 0 0 10px; letter-spacing: 2.5px; color: #fff5e2;
+    }
+    .splash-sub {
+      font-size: 13.5px; line-height: 1.58; color: var(--muted); margin: 0 0 16px;
+    }
+    .chip-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 20px;
+    }
+    .chip {
+      font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
+      background: rgba(226, 173, 71, 0.11); border: 1px solid rgba(226, 173, 71, 0.24);
+      color: var(--text);
+    }
+    .splash-btns { display: flex; flex-direction: column; gap: 9px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #cf9430, #9b6317); color: #fffaf0;
+      border: 1px solid #f2c46a; border-radius: 12px; padding: 13px 16px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(207, 148, 48, 0.35);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost {
+      background: transparent; color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 12px;
+      padding: 11px 16px; font-size: 14px; cursor: pointer;
+    }
+    #boot-status { font-size: 12px; color: var(--gold); margin-top: 12px; min-height: 16px; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+      padding: calc(10px + var(--safe-top)) 12px 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      background: linear-gradient(to bottom, rgba(12,9,6,0.82), rgba(12,9,6,0.28) 72%, transparent);
+      pointer-events: none;
+    }
+    .loc-box { pointer-events: auto; min-width: 0; }
+    .loc-meta {
+      font-size: 10px; letter-spacing: 1.4px; font-weight: 700; color: var(--gold);
+      text-transform: uppercase; display: flex; align-items: center; gap: 8px;
+    }
+    .loc-name {
+      margin: 1px 0 0; font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(15px, 4vw, 20px); color: #fff8ea;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .loc-sub { font-size: 11px; color: var(--muted); }
+    .hud-actions { display: flex; gap: 6px; pointer-events: auto; flex-shrink: 0; }
+    .icon-btn {
+      height: 38px; min-width: 38px; padding: 0 9px;
+      border-radius: 10px; background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); font-size: 15px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; backdrop-filter: blur(8px);
+    }
+    .icon-btn.active { background: rgba(207, 148, 48, 0.3); border-color: var(--gold); }
+    .icon-btn span.lbl { font-size: 11px; color: var(--gold); }
+
+    /* Compass Bar */
+    .compass-wrap {
+      position: fixed; top: calc(64px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      z-index: 18; pointer-events: none;
+      background: rgba(18, 13, 9, 0.72); border: 1px solid rgba(226,173,71,0.25);
+      border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 600;
+      color: #f3e4c6; letter-spacing: 1px; backdrop-filter: blur(6px);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Crosshair (subtle center dot) */
+    .crosshair {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255, 245, 222, 0.55); box-shadow: 0 0 6px rgba(0,0,0,0.8);
+      pointer-events: none; z-index: 12;
+    }
+
+    /* Proximity Landmark Card */
+    .prox-bar {
+      position: fixed; left: 50%; bottom: calc(158px + var(--safe-bottom));
+      transform: translateX(-50%); z-index: 22;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(20, 15, 10, 0.9); border: 1px solid var(--gold);
+      border-radius: 999px; padding: 7px 10px 7px 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.65); backdrop-filter: blur(8px);
+      max-width: min(92vw, 440px);
+    }
+    .prox-title {
+      font-family: 'Cinzel', serif; font-size: 12.5px; font-weight: 700; color: #fff4df;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .prox-btn {
+      background: var(--gold); color: #1a120a; border: none; border-radius: 999px;
+      padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .prox-btn.photo {
+      background: rgba(143, 45, 36, 0.95); color: #fff4df; border: 1px solid rgba(255,220,160,0.45);
+    }
+
+    /* Mobile Dual-Thumb Controls */
+    .joy-zone {
+      position: fixed; left: 16px; bottom: calc(18px + var(--safe-bottom));
+      width: 126px; height: 126px; z-index: 20; touch-action: none;
+    }
+    .joy-base {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(226,173,71,0.08), rgba(16,12,8,0.52));
+      border: 1.5px solid rgba(226, 173, 71, 0.36);
+      backdrop-filter: blur(4px);
+    }
+    .joy-knob {
+      position: absolute; left: 50%; top: 50%; width: 52px; height: 52px;
+      margin: -26px 0 0 -26px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f5cb75, #b4781f);
+      border: 2px solid rgba(255, 248, 232, 0.85);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+    .joy-hint {
+      position: absolute; bottom: -16px; left: 0; right: 0; text-align: center;
+      font-size: 9.5px; letter-spacing: 1px; color: rgba(245,236,216,0.65); pointer-events: none;
+    }
+
+    /* Right-Side Game Action Buttons */
+    .right-pad {
+      position: fixed; right: 14px; bottom: calc(20px + var(--safe-bottom));
+      z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .pad-row { display: flex; gap: 8px; }
+    .game-btn {
+      height: 44px; min-width: 44px; padding: 0 12px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+      backdrop-filter: blur(8px); display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .game-btn.active {
+      background: linear-gradient(135deg, rgba(143,45,36,0.92), rgba(95,28,22,0.95));
+      border-color: var(--gold); color: #fff8ea;
+    }
+
+    /* Modals & Drawers */
+    .modal {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(8, 6, 4, 0.78); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+      touch-action: manipulation;
+    }
+    .modal-card {
+      position: relative; width: min(620px, 100%); max-height: 88dvh;
+      overflow-y: auto; background: var(--panel-solid);
+      border: 1px solid var(--border); border-radius: 18px; padding: 20px 18px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.85); touch-action: pan-y;
+    }
+    .close-btn {
+      position: absolute; top: 12px; right: 12px; width: 34px; height: 34px;
+      border-radius: 50%; background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16); color: var(--text);
+      font-size: 15px; cursor: pointer;
+    }
+    .modal-title {
+      font-family: 'Cinzel', Georgia, serif; font-size: 20px; margin: 0 34px 4px 0; color: #fff6e5;
+    }
+    .modal-sub { font-size: 12px; color: var(--muted); font-style: italic; margin-bottom: 12px; }
+    .modal-body { font-size: 14px; line-height: 1.62; color: #ece1cc; margin: 0 0 12px; }
+    .modal-callout {
+      background: rgba(226, 173, 71, 0.1); border-left: 3px solid var(--gold);
+      padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.55; color: #f5e2ba;
+    }
+
+    /* Interactive Tactical Map Canvas */
+    #map-canvas {
+      width: 100%; height: auto; aspect-ratio: 16 / 13;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: #1b150e; display: block; cursor: pointer;
+    }
+    .ft-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 7px; margin-top: 12px;
+    }
+    .ft-btn {
+      text-align: left; padding: 9px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(226,173,71,0.22);
+      color: var(--text); cursor: pointer;
+    }
+    .ft-btn:active { background: rgba(226,173,71,0.2); border-color: var(--gold); }
+    .ft-btn .ft-d { display: block; font-size: 9.5px; color: var(--gold); letter-spacing: 0.8px; text-transform: uppercase; }
+    .ft-btn .ft-n { display: block; font-size: 12px; font-weight: 600; margin-top: 2px; }
+
+    /* Documentary 35mm Still Modal */
+    .still-img {
+      width: 100%; border-radius: 12px; border: 1px solid var(--border);
+      display: block; margin: 10px 0; background: #0e0a07;
+    }
+    #err-banner {
+      position: fixed; bottom: 8px; left: 8px; right: 8px; z-index: 9999;
+      background: #7d1b1b; color: #fff; padding: 10px 12px; border-radius: 10px;
+      font: 12px/1.4 monospace; word-break: break-word;
+    }
+  </style>
 </head>
 <body>
-  <!-- Splash / Entry Overlay -->
+  <canvas id="game-canvas"></canvas>
+  <div class="crosshair"></div>
+
+  <!-- Welcome Overlay -->
   <div id="splash" class="splash">
     <div class="splash-card">
-      <div class="splash-eyebrow">PAX ROMANA · 145 CE · ANTONINUS PIUS</div>
+      <div class="eyebrow">PAX ROMANA · 145 CE · FREE-ROAM 3D</div>
       <h1>ROMA AETERNA</h1>
-      <p class="splash-sub">An interactive photographic walkthrough from the Colosseum Valley, up the Via Sacra and Roman Forum, to the Tiber docks and working-class Transtiberim.</p>
-      <div class="splash-hints">
-        <span>👆 Drag to pan around</span>
-        <span>📍 Tap bronze markers</span>
-        <span>🔊 Spatial soundscape</span>
+      <p class="splash-sub">Explore a continuous 3D reconstruction of Imperial Rome: walk the entire Roman Forum, climb the switchbacks of the Capitoline Hill, cross to the Tiber docks, and ascend the leafy Aventine Hill.</p>
+      <div class="chip-row">
+        <span class="chip">🕹️ Left stick: Walk / Run</span>
+        <span class="chip">👆 Right drag: Look 360°</span>
+        <span class="chip">🦅 Eagle Flight Mode</span>
+        <span class="chip">☀️ Live Time of Day</span>
       </div>
-      <div class="splash-actions">
-        <button id="btn-enter-audio" class="btn-primary">Enter Rome with Sound</button>
-        <button id="btn-enter-silent" class="btn-ghost">Enter Quietly</button>
+      <div class="splash-btns">
+        <button id="btn-start-audio" class="btn-primary">Enter Rome with Sound</button>
+        <button id="btn-start-silent" class="btn-ghost">Enter Quietly</button>
       </div>
+      <div id="boot-status">Building 145 CE Rome...</div>
     </div>
   </div>
 
-  <!-- Main Full-Screen Interactive Viewport -->
-  <main id="viewport" class="viewport" aria-label="Interactive Roman street scene">
-    <div id="stage" class="stage">
-      <img id="scene-img" class="scene-img" alt="Ancient Rome 145 CE scene" draggable="false" />
-      <div id="missing-banner" class="missing-banner hidden">
-        <div class="missing-box">
-          <div class="missing-title">Scene Image Not Uploaded Yet</div>
-          <p>Upload <code id="missing-filename"></code> to the root folder of your GitHub repo to display this station.</p>
-          <p class="missing-tip">Tip: You can still explore the other stations using the route bar below.</p>
-        </div>
-      </div>
-      <div id="hotspots-layer" class="hotspots-layer"></div>
-      <div id="portal-layer" class="portal-layer"></div>
-    </div>
-
-    <!-- Subtle Atmospheric Dust & Light Canvas -->
-    <canvas id="atmosphere-canvas" class="atmosphere-canvas"></canvas>
-    <div id="transition-curtain" class="transition-curtain"></div>
-  </main>
-
   <!-- Top HUD -->
-  <header id="hud-top" class="hud-top">
-    <div class="station-badge">
-      <span id="station-time" class="station-time">MORNING · 08:30</span>
-      <h2 id="station-title" class="station-title">The Colosseum Valley</h2>
-      <div id="station-latin" class="station-latin">Vallis Amphitheatri · Regio III</div>
+  <header class="hud-top">
+    <div class="loc-box">
+      <div class="loc-meta">
+        <span id="hud-district">ROMAN FORUM</span>
+        <span id="hud-elev">EL 2m</span>
+      </div>
+      <h2 id="hud-title" class="loc-name">Via Sacra &amp; Forum Plaza</h2>
+      <div id="hud-sub" class="loc-sub">Drag right side to look · Left stick to walk</div>
     </div>
-    <div class="hud-controls">
-      <button id="btn-audio" class="icon-btn" title="Toggle Ambient Sound" aria-label="Toggle Ambient Sound">🔇</button>
-      <button id="btn-citizen" class="icon-btn" title="Speak to a Local" aria-label="Speak to a Local">🗣️</button>
-      <button id="btn-insula" class="icon-btn hidden" title="Inspect 5-Story Insula" aria-label="Inspect 5-Story Insula">🏛️</button>
-      <button id="btn-tablet" class="icon-btn" title="Traveler's Wax Tablet" aria-label="Traveler's Wax Tablet">
-        📜 <span id="discover-count" class="badge-count">0/27</span>
-      </button>
-      <button id="btn-hud-toggle" class="icon-btn" title="Hide UI for Clean View" aria-label="Hide UI">👁️</button>
+    <div class="hud-actions">
+      <button id="btn-time" class="icon-btn" title="Cycle Time of Day">☀️</button>
+      <button id="btn-audio" class="icon-btn" title="Toggle Audio">🔇</button>
+      <button id="btn-map" class="icon-btn" title="Map &amp; Fast Travel">🗺️ <span class="lbl">Map</span></button>
     </div>
   </header>
 
-  <!-- Restore HUD Pill (shown when UI is hidden) -->
-  <button id="btn-restore-hud" class="restore-hud hidden">Show Controls</button>
+  <div id="compass" class="compass-wrap">N · 0°</div>
 
-  <!-- Zoom & Pan Helper Controls -->
-  <div id="zoom-controls" class="zoom-controls">
-    <button id="btn-zoom-in" class="mini-btn" aria-label="Zoom in">+</button>
-    <button id="btn-zoom-reset" class="mini-btn" aria-label="Reset view">⌖</button>
-    <button id="btn-zoom-out" class="mini-btn" aria-label="Zoom out">−</button>
+  <!-- Proximity Landmark Toast -->
+  <div id="prox-bar" class="prox-bar hidden">
+    <span id="prox-title" class="prox-title">Temple of Saturn</span>
+    <button id="btn-prox-info" class="prox-btn">Inspect</button>
+    <button id="btn-prox-still" class="prox-btn photo hidden">35mm View</button>
   </div>
 
-  <!-- Pan Hint Toast -->
-  <div id="pan-hint" class="pan-hint">↔ Drag left &amp; right to look around · Tap glowing markers</div>
+  <!-- Left Virtual Thumbstick -->
+  <div id="joy-zone" class="joy-zone">
+    <div class="joy-base"></div>
+    <div id="joy-knob" class="joy-knob"></div>
+    <div class="joy-hint">MOVE</div>
+  </div>
 
-  <!-- Bottom Route Navigation Bar -->
-  <nav id="hud-bottom" class="hud-bottom" aria-label="Rome Route Stations">
-    <div id="route-track" class="route-track"></div>
-  </nav>
+  <!-- Right Action Pad -->
+  <div class="right-pad">
+    <div id="fly-btns" class="pad-row hidden">
+      <button id="btn-fly-down" class="game-btn">⬇ Down</button>
+      <button id="btn-fly-up" class="game-btn">⬆ Up</button>
+    </div>
+    <div class="pad-row">
+      <button id="btn-sprint" class="game-btn">🏃 Run</button>
+      <button id="btn-fly" class="game-btn">🦅 Eagle</button>
+    </div>
+  </div>
 
-  <!-- Landmark Detail Drawer -->
-  <aside id="detail-drawer" class="drawer hidden" role="dialog" aria-modal="true">
-    <div class="drawer-handle"></div>
-    <button id="btn-close-drawer" class="close-btn" aria-label="Close">✕</button>
-    <div id="drawer-category" class="drawer-eyebrow">LANDMARK</div>
-    <h3 id="drawer-title" class="drawer-title"></h3>
-    <div id="drawer-latin" class="drawer-latin"></div>
-    <p id="drawer-body" class="drawer-body"></p>
-    <div id="drawer-detail" class="drawer-detail"></div>
-  </aside>
-
-  <!-- Local Citizen Encounter Modal -->
-  <div id="citizen-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <!-- Map & Fast-Travel Modal -->
+  <div id="map-modal" class="modal hidden">
     <div class="modal-card">
-      <button id="btn-close-citizen" class="close-btn" aria-label="Close">✕</button>
-      <div class="drawer-eyebrow">LOCAL ENCOUNTER · 145 CE</div>
-      <h3 id="citizen-name" class="drawer-title"></h3>
-      <div id="citizen-role" class="drawer-latin"></div>
-      <blockquote id="citizen-quote" class="citizen-quote"></blockquote>
-      <div id="citizen-choices" class="citizen-choices"></div>
+      <button id="btn-close-map" class="close-btn">✕</button>
+      <div class="eyebrow">FORMA URBIS ROMAE · 145 CE</div>
+      <h3 class="modal-title">City Atlas &amp; Fast Travel</h3>
+      <div class="modal-sub">Live player marker in gold. Tap the map or any district button below to teleport.</div>
+      <canvas id="map-canvas" width="640" height="520"></canvas>
+      <div id="ft-grid" class="ft-grid"></div>
     </div>
   </div>
 
-  <!-- Interactive 5-Story Insula Cross-Section Modal -->
-  <div id="insula-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-wide">
-      <button id="btn-close-insula" class="close-btn" aria-label="Close">✕</button>
-      <div class="drawer-eyebrow">TRANSTIBERIM TENEMENT ARCHITECTURE</div>
-      <h3 class="drawer-title">5-Story Roman Insula Cross-Section</h3>
-      <p class="modal-intro">Tap any floor to inspect how rent, light, water access, and fire risk changed with every flight of creaking wooden stairs.</p>
-      <div id="insula-stack" class="insula-stack"></div>
-      <div id="insula-readout" class="insula-readout"></div>
+  <!-- Landmark Inspection Modal -->
+  <div id="info-modal" class="modal hidden">
+    <div class="modal-card">
+      <button id="btn-close-info" class="close-btn">✕</button>
+      <div id="info-eyebrow" class="eyebrow">LANDMARK</div>
+      <h3 id="info-title" class="modal-title"></h3>
+      <div id="info-latin" class="modal-sub"></div>
+      <p id="info-body" class="modal-body"></p>
+      <div id="info-detail" class="modal-callout"></div>
     </div>
   </div>
 
-  <!-- Traveler's Wax Tablet Modal (Route Map + Progress + Glossary) -->
-  <div id="tablet-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-wide">
-      <button id="btn-close-tablet" class="close-btn" aria-label="Close">✕</button>
-      <div class="drawer-eyebrow">TABULA CERATA · TRAVELER'S JOURNAL</div>
-      <h3 class="drawer-title">Walkthrough Route &amp; Discoveries</h3>
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="map">Route Map</button>
-        <button class="tab-btn" data-tab="log">Discoveries (<span id="log-count">0/27</span>)</button>
-        <button class="tab-btn" data-tab="glossary">Latin Glossary</button>
-      </div>
-      <div id="tab-map" class="tab-panel active">
-        <div class="route-map-svg-wrap">
-          <svg viewBox="0 0 640 240" class="route-map-svg" aria-label="Map of route across Ancient Rome">
-            <defs>
-              <linearGradient id="tiberGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#6b5c3c" />
-                <stop offset="100%" stop-color="#4e432b" />
-              </linearGradient>
-            </defs>
-            <rect width="640" height="240" rx="12" fill="#211a12" />
-            <!-- Tiber River -->
-            <path d="M 185 0 C 175 65, 225 110, 180 165 C 155 198, 175 220, 195 240" fill="none" stroke="url(#tiberGrad)" stroke-width="34" stroke-linecap="round" opacity="0.85" />
-            <text x="155" y="42" fill="#b89f72" font-size="11" font-family="Cinzel, serif" transform="rotate(-78 155 42)">TIBERIS</text>
-            <!-- Hills labels -->
-            <text x="410" y="48" fill="#6f5d43" font-size="11" font-family="Cinzel, serif">PALATINE &amp; VELIA</text>
-            <text x="290" y="34" fill="#6f5d43" font-size="11" font-family="Cinzel, serif">CAPITOLINE</text>
-            <text x="26" y="42" fill="#6f5d43" font-size="11" font-family="Cinzel, serif">TRANSTIBERIM</text>
-            <!-- Route line East (right) to West (left) -->
-            <path d="M 555 132 Q 485 118, 438 112 T 326 118 T 226 155 T 92 146" fill="none" stroke="#d9a441" stroke-width="3" stroke-dasharray="6 5" />
-            <!-- Interactive Nodes -->
-            <g class="map-node" data-station="0" transform="translate(555,132)">
-              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
-              <text y="28" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">1. Colosseum</text>
-            </g>
-            <g class="map-node" data-station="1" transform="translate(438,112)">
-              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
-              <text y="-18" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">2. Via Sacra</text>
-            </g>
-            <g class="map-node" data-station="2" transform="translate(326,118)">
-              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
-              <text y="28" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">3. Roman Forum</text>
-            </g>
-            <g class="map-node" data-station="3" transform="translate(226,155)">
-              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
-              <text y="28" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">4. Tiber Docks</text>
-            </g>
-            <g class="map-node" data-station="4" transform="translate(92,146)">
-              <circle r="11" fill="#d9a441" stroke="#18120c" stroke-width="3" />
-              <text y="28" text-anchor="middle" fill="#f3e6cc" font-size="11" font-weight="600">5. Transtiberim</text>
-            </g>
-            <text x="580" y="222" fill="#8f7c5e" font-size="10" text-anchor="end">EAST → WEST (APPROX. 2.1 KM WALK)</text>
-          </svg>
-        </div>
-        <p class="map-note">Tap any golden station pin on the map to jump directly there.</p>
-      </div>
-      <div id="tab-log" class="tab-panel">
-        <div id="discovery-list" class="discovery-list"></div>
-      </div>
-      <div id="tab-glossary" class="tab-panel">
-        <div id="glossary-list" class="glossary-list"></div>
-      </div>
+  <!-- 35mm Documentary Still Modal -->
+  <div id="still-modal" class="modal hidden">
+    <div class="modal-card">
+      <button id="btn-close-still" class="close-btn">✕</button>
+      <div class="eyebrow">35MM DOCUMENTARY RECONSTRUCTION</div>
+      <h3 id="still-title" class="modal-title"></h3>
+      <img id="still-img" class="still-img" alt="Photorealistic 145 CE Rome still" />
+      <p id="still-caption" class="modal-body"></p>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    window.addEventListener('error', function(e) {
+      var b = document.getElementById('err-banner');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'err-banner';
+        document.body.appendChild(b);
+      }
+      b.textContent = 'Error: ' + e.message + ' (line ' + e.lineno + ')';
+    });
+  </script>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const $ = (id) => document.getElementById(id);
+    const bootStatus = $('boot-status');
+
+    // =========================================================================
+    // 1. TERRAIN HEIGHTMAP & ROMAN GEOGRAPHY (560m x 520m)
+    //    North = -Z, South = +Z, East = +X, West = -X
+    // =========================================================================
+    function smoothstep(e0, e1, x) {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function distToSegment(px, pz, ax, az, bx, bz) {
+      const dx = bx - ax, dz = bz - az;
+      const l2 = dx * dx + dz * dz;
+      if (l2 === 0) return [Math.hypot(px - ax, pz - az), 0];
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2));
+      return [Math.hypot(px - (ax + t * dx), pz - (az + t * dz)), t];
+    }
+
+    const HILLS = [
+      [-108, 18, 46, 46, 22.0],   // Capitoline South (Temple of Jupiter)
+      [-98, -44, 38, 38, 21.0],   // Capitoline North (Arx / Temple of Juno Moneta)
+      [-88, -12, 34, 36, 18.5],   // Capitoline Saddle (Tabularium Overlook)
+      [142, -6, 38, 46, 5.2],     // Velian Ridge (Arch of Titus)
+      [64, 118, 70, 42, 23.0],    // Palatine Hill (Imperial Palaces)
+      [-30, 296, 98, 62, 22.0],   // Aventine Hill Main Plateau
+      [-86, 270, 46, 38, 20.5],   // Aventine West Spur (Juno Regina / Belvedere)
+    ];
+
+    // Smoothly graded walkable Roman roads & hill ascents
+    const RAMPS = [
+      // Via Sacra: Colosseum -> Arch of Titus -> Forum East
+      [190, 8, 2.0, 135, 0, 7.0, 9.0, 14.0],
+      [135, 0, 7.0, 86, 0, 2.0, 9.0, 14.0],
+      // Clivus Capitolinus: Forum West -> switchback -> Capitoline summit & Arx
+      [-34, 22, 2.0, -58, 52, 8.5, 6.5, 11.0],
+      [-58, 52, 8.5, -86, 46, 15.0, 6.5, 11.0],
+      [-86, 46, 15.0, -82, 12, 21.5, 6.5, 11.0],
+      [-82, 12, 21.5, -90, -10, 20.5, 7.0, 11.0],
+      [-90, -10, 20.5, -98, -36, 22.5, 7.0, 11.0],
+      // Clivus Publicius: Forum Boarium -> Aventine Belvedere -> Diana & Domus
+      [-94, 174, 2.0, -92, 212, 9.0, 7.0, 13.0],
+      [-92, 212, 9.0, -78, 246, 16.5, 7.0, 13.0],
+      [-78, 246, 16.5, -52, 272, 23.0, 7.5, 13.0],
+      [-52, 272, 23.0, 12, 280, 23.8, 8.0, 13.0],
+    ];
+
+    // Additional flat road ribbons for ground painting (basalt paving)
+    const FLAT_ROADS = [
+      [86, 0, -34, 0, 7.5],        // Forum Via Sacra
+      [-34, 0, -34, 22, 6.5],      // Forum West to Clivus Capitolinus
+      [-28, 26, -64, 98, 6.5],     // Vicus Jugarius (Forum -> Forum Boarium)
+      [-64, 98, -104, 142, 7.5],   // Forum Boarium approach
+      [-104, 142, -94, 174, 7.0],  // Forum Boarium -> Clivus Publicius
+      [-104, 142, -138, 142, 6.5], // Approach to Pons Aemilius
+      [-196, 142, -224, 142, 6.5], // Transtiberim alley west of bridge
+      [-82, 12, -102, 18, 6.5],    // Area Capitolina plaza link
+      [-90, -10, -72, -6, 6.5],    // Tabularium overlook terrace link
+    ];
+
+    function getTiberCenter(z) {
+      return -168 + 14 * Math.sin(z * 0.012);
+    }
+
+    function getTerrainHeight(x, z) {
+      let h = 2.0;
+      let hillH = 0.0;
+      for (let i = 0; i < HILLS.length; i++) {
+        const [cx, cz, rx, rz, amp] = HILLS[i];
+        const d = Math.hypot((x - cx) / rx, (z - cz) / rz);
+        if (d < 1.35) {
+          const v = amp * (1.0 - smoothstep(0.32, 1.28, d));
+          if (v > hillH) hillH = v;
+        }
+      }
+      h += hillH;
+
+      // Flatten Roman Forum valley
+      const fx = smoothstep(56, 42, Math.abs(x - 32));
+      const fz = smoothstep(56, 42, Math.abs(z));
+      let forumMask = fx * fz;
+      if (x > 92) forumMask *= smoothstep(115, 92, x);
+      h = h * (1.0 - forumMask) + 2.0 * forumMask;
+
+      // Flatten Circus Maximus & Forum Boarium
+      const cxm = smoothstep(105, 85, Math.abs(x - 35)) * smoothstep(38, 24, Math.abs(z - 196));
+      h = h * (1.0 - cxm) + 2.1 * cxm;
+      const fbm = smoothstep(52, 36, Math.abs(x + 108)) * smoothstep(48, 32, Math.abs(z - 142));
+      h = h * (1.0 - fbm) + 2.0 * fbm;
+
+      // Carve Tiber riverbed
+      const dt = Math.abs(x - getTiberCenter(z));
+      if (dt < 34) {
+        const rm = 1.0 - smoothstep(16, 32, dt);
+        h = h * (1.0 - rm) + (-2.4) * rm;
+      }
+
+      // Weighted smooth ramp blend
+      let wSum = 0, hSum = 0, maxW = 0;
+      for (let i = 0; i < RAMPS.length; i++) {
+        const [ax, az, ay, bx, bz, by, hw, bw] = RAMPS[i];
+        const [d, t] = distToSegment(x, z, ax, az, bx, bz);
+        if (d < hw + bw) {
+          const w = 1.0 - smoothstep(hw, hw + bw, d);
+          if (w > 0) {
+            wSum += w;
+            hSum += w * (ay + (by - ay) * t);
+            if (w > maxW) maxW = w;
+          }
+        }
+      }
+      if (wSum > 0) {
+        h = h * (1.0 - maxW) + (hSum / wSum) * maxW;
+      }
+      return h;
+    }
+
+    // Walkable height includes Pons Aemilius bridge deck over the Tiber
+    function getWalkHeight(x, z) {
+      if (Math.abs(z - 142) < 5.5 && x >= -198 && x <= -136) {
+        const arch = Math.sin(((x + 198) / 62) * Math.PI) * 1.4;
+        return 3.4 + arch;
+      }
+      return getTerrainHeight(x, z);
+    }
+
+    function isOnRoad(x, z) {
+      for (let i = 0; i < RAMPS.length; i++) {
+        const [ax, az, , bx, bz, , hw] = RAMPS[i];
+        const [d] = distToSegment(x, z, ax, az, bx, bz);
+        if (d < hw * 0.85) return true;
+      }
+      for (let i = 0; i < FLAT_ROADS.length; i++) {
+        const [ax, az, bx, bz, hw] = FLAT_ROADS[i];
+        const [d] = distToSegment(x, z, ax, az, bx, bz);
+        if (d < hw) return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 2. PROCEDURAL PBR TEXTURES (Diffuse + Bump Maps via Canvas2D)
+    // =========================================================================
+    function makeCanvasTex(size, drawFn, repeatX = 1, repeatY = 1, isColor = true) {
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const g = c.getContext('2d');
+      drawFn(g, size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      tex.anisotropy = 4;
+      if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createMaterialLibrary() {
+      // Travertine Ashlar (Colosseum, Basilicas, Podiums)
+      const travDiff = makeCanvasTex(512, (g, s) => {
+        g.fillStyle = '#d8ccb5';
+        g.fillRect(0, 0, s, s);
+        const rows = 8;
+        const rh = s / rows;
+        for (let r = 0; r < rows; r++) {
+          const cols = 4;
+          const cw = s / cols;
+          const off = (r % 2) * (cw * 0.5);
+          for (let c = -1; c <= cols; c++) {
+            const x = c * cw + off;
+            const y = r * rh;
+            const shade = 205 + Math.floor(Math.random() * 24 - 12);
+            g.fillStyle = `rgb(${shade + 14}, ${shade + 4}, ${shade - 18})`;
+            g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+            // Pores & weathering streaks
+            for (let k = 0; k < 22; k++) {
+              g.fillStyle = Math.random() > 0.5 ? 'rgba(95,78,56,0.12)' : 'rgba(255,248,232,0.14)';
+              g.fillRect(x + Math.random() * cw, y + Math.random() * rh, 4 + Math.random() * 14, 2 + Math.random() * 3);
+            }
+          }
+          g.fillStyle = 'rgba(72,60,44,0.38)';
+          g.fillRect(0, r * rh, s, 2);
+        }
+      }, 2, 2, true);
+
+      const travBump = makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#b8b8b8'; g.fillRect(0, 0, s, s);
+        const rows = 8, rh = s / rows;
+        for (let r = 0; r < rows; r++) {
+          g.fillStyle = '#505050'; g.fillRect(0, r * rh, s, 2);
+          const cols = 4, cw = s / cols, off = (r % 2) * (cw * 0.5);
+          for (let c = 0; c <= cols; c++) g.fillRect(c * cw + off, r * rh, 2, rh);
+        }
+        for (let i = 0; i < 600; i++) {
+          const v = 130 + Math.floor(Math.random() * 80);
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(Math.random() * s, Math.random() * s, 3, 2);
+        }
+      }, 2, 2, false);
+
+      // Roman Brick (Opus Latericium with weathered plaster & red wainscot)
+      const brickDiff = makeCanvasTex(512, (g, s) => {
+        g.fillStyle = '#9e5c42'; g.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 10) {
+          const off = ((y / 10) % 2) * 24;
+          for (let x = -24; x < s; x += 48) {
+            const v = Math.floor(Math.random() * 28 - 14);
+            g.fillStyle = `rgb(${156 + v}, ${92 + Math.floor(v * 0.6)}, ${66 + Math.floor(v * 0.5)})`;
+            g.fillRect(x + off + 1, y + 1, 46, 8);
+          }
+          g.fillStyle = 'rgba(205,190,165,0.42)';
+          g.fillRect(0, y, s, 2);
+        }
+        // Chipped warm stucco patches
+        for (let i = 0; i < 10; i++) {
+          g.fillStyle = 'rgba(218,200,170,0.48)';
+          g.beginPath();
+          g.ellipse(Math.random() * s, Math.random() * s, 25 + Math.random() * 55, 18 + Math.random() * 35, 0, 0, Math.PI * 2);
+          g.fill();
+        }
+      }, 2, 2, true);
+
+      // Fluted Marble Column
+      const flutedDiff = makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#ebe3d3'; g.fillRect(0, 0, s, s);
+        const flutes = 16;
+        const fw = s / flutes;
+        for (let i = 0; i < flutes; i++) {
+          const gr = g.createLinearGradient(i * fw, 0, (i + 1) * fw, 0);
+          gr.addColorStop(0, '#cfc3ae');
+          gr.addColorStop(0.5, '#f6f0e4');
+          gr.addColorStop(1, '#c7b9a2');
+          g.fillStyle = gr;
+          g.fillRect(i * fw, 0, fw, s);
+        }
+      }, 1, 1, true);
+
+      // Green-veined Cipollino Marble (Temple of Antoninus & Faustina)
+      const cipollinoDiff = makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#cfc9b8'; g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 18; i++) {
+          g.strokeStyle = i % 2 === 0 ? 'rgba(92,114,88,0.45)' : 'rgba(135,146,118,0.35)';
+          g.lineWidth = 4 + Math.random() * 8;
+          g.beginPath();
+          const sx = Math.random() * s;
+          g.moveTo(sx, 0);
+          g.bezierCurveTo(sx + 30, s * 0.33, sx - 30, s * 0.66, sx + 10, s);
+          g.stroke();
+        }
+      }, 1, 1, true);
+
+      // Terracotta Roof Tiles (Tegulae)
+      const roofDiff = makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#a85334'; g.fillRect(0, 0, s, s);
+        for (let x = 0; x < s; x += 16) {
+          g.fillStyle = '#bc623e'; g.fillRect(x + 2, 0, 10, s);
+          g.fillStyle = '#75341e'; g.fillRect(x, 0, 2, s);
+        }
+        for (let y = 0; y < s; y += 22) {
+          g.fillStyle = 'rgba(60,25,14,0.34)'; g.fillRect(0, y, s, 3);
+        }
+      }, 4, 4, true);
+
+      // Polychrome Painted Frieze (145 CE Roman Color!)
+      const friezeDiff = makeCanvasTex(512, (g, s) => {
+        g.fillStyle = '#d9ccb2'; g.fillRect(0, 0, s, s);
+        g.fillStyle = '#8b2e22'; g.fillRect(0, s * 0.18, s, s * 0.64);
+        g.fillStyle = '#d6a13a'; g.fillRect(0, s * 0.14, s, s * 0.06);
+        g.fillRect(0, s * 0.80, s, s * 0.06);
+        // Triglyphs & metopes / gilded reliefs
+        for (let x = 12; x < s; x += 48) {
+          g.fillStyle = '#2c4c6b'; g.fillRect(x, s * 0.24, 14, s * 0.52);
+          g.fillStyle = '#e8c474';
+          g.beginPath(); g.arc(x + 31, s * 0.5, 11, 0, Math.PI * 2); g.fill();
+        }
+      }, 4, 1, true);
+
+      // Ground Surface Detail (tiled fine stone & dust grain multiplied over vertex colors)
+      const groundDiff = makeCanvasTex(512, (g, s) => {
+        g.fillStyle = '#dcdcdc'; g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 4500; i++) {
+          const v = 185 + Math.floor(Math.random() * 58);
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(Math.random() * s, Math.random() * s, 3 + Math.random() * 7, 3 + Math.random() * 7);
+        }
+        // Subtle paving grid hints
+        g.strokeStyle = 'rgba(90,90,90,0.16)';
+        g.lineWidth = 2;
+        for (let y = 0; y < s; y += 32) {
+          g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke();
+        }
+        for (let x = 0; x < s; x += 44) {
+          g.beginPath(); g.moveTo(x, 0); g.lineTo(x, s); g.stroke();
+        }
+      }, 48, 48, true);
+
+      const groundBump = makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#808080'; g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 3000; i++) {
+          const v = 90 + Math.floor(Math.random() * 90);
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(Math.random() * s, Math.random() * s, 4, 4);
+        }
+      }, 48, 48, false);
+
+      // Water Ripple Bump
+      const waterBump = makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#808080'; g.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 6) {
+          const v = 110 + Math.floor(Math.sin(y * 0.25) * 32);
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(0, y, s, 4);
+        }
+        for (let i = 0; i < 400; i++) {
+          g.fillStyle = 'rgba(200,200,200,0.22)';
+          g.fillRect(Math.random() * s, Math.random() * s, 18, 2);
+        }
+      }, 12, 36, false);
+
+      return {
+        travertine: new THREE.MeshStandardMaterial({ map: travDiff, bumpMap: travBump, bumpScale: 0.14, roughness: 0.82, metalness: 0.04 }),
+        travertineDark: new THREE.MeshStandardMaterial({ map: travDiff, color: 0xbcb09b, bumpMap: travBump, bumpScale: 0.18, roughness: 0.88 }),
+        marble: new THREE.MeshStandardMaterial({ map: flutedDiff, roughness: 0.52, metalness: 0.06 }),
+        marblePlain: new THREE.MeshStandardMaterial({ color: 0xeee6d6, roughness: 0.48, metalness: 0.05 }),
+        cipollino: new THREE.MeshStandardMaterial({ map: cipollinoDiff, roughness: 0.45, metalness: 0.06 }),
+        brick: new THREE.MeshStandardMaterial({ map: brickDiff, bumpMap: travBump, bumpScale: 0.16, roughness: 0.88 }),
+        stucco: new THREE.MeshStandardMaterial({ color: 0xdecbb0, roughness: 0.84 }),
+        pompeianRed: new THREE.MeshStandardMaterial({ color: 0x862b21, roughness: 0.72 }),
+        ochreWall: new THREE.MeshStandardMaterial({ color: 0xc59553, roughness: 0.8 }),
+        roof: new THREE.MeshStandardMaterial({ map: roofDiff, roughness: 0.82 }),
+        gold: new THREE.MeshStandardMaterial({ color: 0xdca742, roughness: 0.28, metalness: 0.82 }),
+        bronze: new THREE.MeshStandardMaterial({ color: 0x6f5534, roughness: 0.42, metalness: 0.72 }),
+        frieze: new THREE.MeshStandardMaterial({ map: friezeDiff, roughness: 0.65 }),
+        wood: new THREE.MeshStandardMaterial({ color: 0x65452a, roughness: 0.9 }),
+        crimsonBanner: new THREE.MeshStandardMaterial({ color: 0x8d1f1b, roughness: 0.85, side: THREE.DoubleSide }),
+        awning: new THREE.MeshStandardMaterial({ color: 0xdfd2b8, roughness: 0.92, side: THREE.DoubleSide }),
+        foliagePine: new THREE.MeshStandardMaterial({ color: 0x3b5832, roughness: 0.88 }),
+        foliageCypress: new THREE.MeshStandardMaterial({ color: 0x284125, roughness: 0.9 }),
+        ground: new THREE.MeshStandardMaterial({ map: groundDiff, bumpMap: groundBump, bumpScale: 0.18, vertexColors: true, roughness: 0.92, metalness: 0.02 }),
+        water: new THREE.MeshStandardMaterial({ color: 0x705d3f, bumpMap: waterBump, bumpScale: 0.22, roughness: 0.24, metalness: 0.18 }),
+        waterBump
+      };
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, RENDERER & DYNAMIC MEDITERRANEAN LIGHTING
+    // =========================================================================
+    const canvas = $('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xdacbb4, 0.0024);
+
+    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.25, 780);
+
+    // Sky Dome Shader
+    const skyGeo = new THREE.SphereGeometry(620, 24, 16);
+    const skyUniforms = {
+      topColor: { value: new THREE.Color(0x4e84c4) },
+      horizonColor: { value: new THREE.Color(0xe6d5b8) },
+      sunDir: { value: new THREE.Vector3(0.5, 0.65, -0.4).normalize() },
+      sunColor: { value: new THREE.Color(0xfff1cc) }
+    };
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 horizonColor;
+        uniform vec3 sunDir;
+        uniform vec3 sunColor;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 dir = normalize(vWorldPos);
+          float h = clamp(dir.y, 0.0, 1.0);
+          vec3 col = mix(horizonColor, topColor, pow(h, 0.58));
+          float sunDot = max(dot(dir, normalize(sunDir)), 0.0);
+          col += sunColor * (pow(sunDot, 160.0) * 1.4 + pow(sunDot, 12.0) * 0.22);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const skyDome = new THREE.Mesh(skyGeo, skyMat);
+    scene.add(skyDome);
+
+    const hemiLight = new THREE.HemisphereLight(0xdde8ff, 0x7b6347, 0.72);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.15);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 380;
+    sunLight.shadow.camera.left = -130;
+    sunLight.shadow.camera.right = 130;
+    sunLight.shadow.camera.top = 130;
+    sunLight.shadow.camera.bottom = -130;
+    sunLight.shadow.bias = -0.0008;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+
+    const TIME_MODES = [
+      {
+        name: 'Morning', icon: '🌅',
+        dir: new THREE.Vector3(0.75, 0.52, -0.35).normalize(),
+        sunCol: 0xffe4b8, sunInt: 2.1, hemiInt: 0.75,
+        top: 0x5183bf, hor: 0xe9d3b2, fog: 0xe3cfb0, fogDens: 0.0023
+      },
+      {
+        name: 'Midday', icon: '☀️',
+        dir: new THREE.Vector3(0.22, 0.92, 0.28).normalize(),
+        sunCol: 0xfff8ea, sunInt: 2.3, hemiInt: 0.82,
+        top: 0x3b78c4, hor: 0xdfded4, fog: 0xd9d7cc, fogDens: 0.0019
+      },
+      {
+        name: 'Roman Sunset', icon: '🌇',
+        dir: new THREE.Vector3(-0.82, 0.28, 0.45).normalize(),
+        sunCol: 0xffa863, sunInt: 1.95, hemiInt: 0.58,
+        top: 0x334778, hor: 0xe69866, fog: 0xd4966e, fogDens: 0.0028
+      }
+    ];
+    let timeIdx = 0;
+
+    function applyTimeOfDay(idx) {
+      timeIdx = idx % TIME_MODES.length;
+      const m = TIME_MODES[timeIdx];
+      sunLight.color.setHex(m.sunCol);
+      sunLight.intensity = m.sunInt;
+      hemiLight.intensity = m.hemiInt;
+      skyUniforms.topColor.value.setHex(m.top);
+      skyUniforms.horizonColor.value.setHex(m.hor);
+      skyUniforms.sunDir.value.copy(m.dir);
+      skyUniforms.sunColor.value.setHex(m.sunCol);
+      scene.fog.color.setHex(m.fog);
+      scene.fog.density = m.fogDens;
+      $('btn-time').textContent = m.icon;
+    }
+
+    const M = createMaterialLibrary();
+
+    // =========================================================================
+    // 4. BUILD CONTINUOUS TERRAIN MESH + TIBER RIVER
+    // =========================================================================
+    const WORLD_MIN_X = -250, WORLD_MAX_X = 300;
+    const WORLD_MIN_Z = -120, WORLD_MAX_Z = 370;
+    const WORLD_W = WORLD_MAX_X - WORLD_MIN_X;
+    const WORLD_D = WORLD_MAX_Z - WORLD_MIN_Z;
+
+    function buildTerrain() {
+      const segX = 165, segZ = 155;
+      const geo = new THREE.PlaneGeometry(WORLD_W, WORLD_D, segX, segZ);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const c = new THREE.Color();
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i) + (WORLD_MIN_X + WORLD_MAX_X) * 0.5;
+        const z = pos.getZ(i) + (WORLD_MIN_Z + WORLD_MAX_Z) * 0.5;
+        const y = getTerrainHeight(x, z);
+        pos.setXYZ(i, x, y, z);
+
+        const dt = Math.abs(x - getTiberCenter(z));
+        if (dt < 22) {
+          c.setHex(0x6c5b3f); // Riverbank silt
+        } else if (isOnRoad(x, z)) {
+          c.setHex(0x5c5852); // Dark volcanic basalt silex road
+        } else if (x > -46 && x < 110 && Math.abs(z) < 48) {
+          c.setHex(0xd6c9b0); // Roman Forum travertine paving
+        } else if (x > 165 && x < 260 && Math.abs(z - 12) < 58) {
+          c.setHex(0xd4c6ab); // Colosseum travertine plaza
+        } else if (x > -148 && x < -70 && z > 106 && z < 178) {
+          c.setHex(0xcabca0); // Forum Boarium stone quay
+        } else if (x > -55 && x < 130 && z > 170 && z < 224) {
+          c.setHex(0xc9b086); // Circus Maximus compacted sand arena
+        } else if (y > 16 && z > 220) {
+          c.setHex(0x6e7c4d); // Lush Aventine Hill gardens & olive slopes
+        } else if (y > 12) {
+          c.setHex(0x8a875f); // Capitoline & Palatine hill slopes
+        } else {
+          c.setHex(0xb8a88c); // General urban Roman stone/earth
+        }
+        // Subtle natural variation
+        const n = 0.94 + Math.sin(x * 0.13) * Math.cos(z * 0.17) * 0.06;
+        colors[i * 3] = c.r * n;
+        colors[i * 3 + 1] = c.g * n;
+        colors[i * 3 + 2] = c.b * n;
+      }
+
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, M.ground);
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+
+      // Tiber Water Plane
+      const waterGeo = new THREE.PlaneGeometry(76, WORLD_D + 60, 18, 80);
+      waterGeo.rotateX(-Math.PI / 2);
+      const wp = waterGeo.attributes.position;
+      for (let i = 0; i < wp.count; i++) {
+        const lx = wp.getX(i);
+        const lz = wp.getZ(i) + (WORLD_MIN_Z + WORLD_MAX_Z) * 0.5;
+        wp.setXYZ(i, getTiberCenter(lz) + lx, -0.45, lz);
+      }
+      waterGeo.computeVertexNormals();
+      const water = new THREE.Mesh(waterGeo, M.water);
+      water.receiveShadow = true;
+      scene.add(water);
+    }
+
+    // =========================================================================
+    // 5. ARCHITECTURAL BUILDERS & COLLIDERS
+    // =========================================================================
+    const colliders = []; // { type:'box', minX, maxX, minZ, maxZ } or { type:'circle', x, z, r }
+    const animatedProps = []; // banners, flames, boats, fountain drops
+
+    function addBoxCollider(cx, cz, w, d) {
+      colliders.push({ type: 'box', minX: cx - w * 0.5, maxX: cx + w * 0.5, minZ: cz - d * 0.5, maxZ: cz + d * 0.5 });
+    }
+
+    function addCircleCollider(cx, cz, r) {
+      colliders.push({ type: 'circle', x: cx, z: cz, r });
+    }
+
+    // Classical Roman Podium Temple
+    function buildTemple(opts) {
+      const {
+        x, z, rotY = 0, w = 16, d = 24, h = 11, podiumH = 2.6,
+        colsFront = 6, colsSide = 6, colMat = M.marble,
+        wallMat = M.travertine, roofMat = M.roof, gildedRoof = false,
+        quadriga = false, circular = false, addCollision = true
+      } = opts;
+
+      const y = getTerrainHeight(x, z);
+      const g = new THREE.Group();
+      g.position.set(x, y - 0.8, z);
+      g.rotation.y = rotY;
+
+      if (circular) {
+        const r = w * 0.5;
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.2, r + 1.6, podiumH + 0.8, 24), M.travertine);
+        pod.position.y = (podiumH + 0.8) * 0.5;
+        pod.castShadow = pod.receiveShadow = true;
+        g.add(pod);
+
+        const cella = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.64, r * 0.64, h, 20), wallMat);
+        cella.position.y = podiumH + 0.8 + h * 0.5;
+        cella.castShadow = cella.receiveShadow = true;
+        g.add(cella);
+
+        const colGeo = new THREE.CylinderGeometry(0.38, 0.44, h, 12);
+        for (let i = 0; i < colsFront; i++) {
+          const a = (i / colsFront) * Math.PI * 2;
+          const col = new THREE.Mesh(colGeo, colMat);
+          col.position.set(Math.cos(a) * (r * 0.94), podiumH + 0.8 + h * 0.5, Math.sin(a) * (r * 0.94));
+          col.castShadow = true;
+          g.add(col);
+        }
+
+        const ent = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.5, r + 0.3, 1.3, 24), M.frieze);
+        ent.position.y = podiumH + 0.8 + h + 0.65;
+        g.add(ent);
+
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(r + 1.1, h * 0.36, 24), gildedRoof ? M.gold : roofMat);
+        cone.position.y = podiumH + 0.8 + h + 1.3 + h * 0.18;
+        cone.castShadow = true;
+        g.add(cone);
+
+        if (addCollision) addCircleCollider(x, z, r + 1.2);
+      } else {
+        // Deep foundation podium so temples sit solidly on hill slopes
+        const pod = new THREE.Mesh(new THREE.BoxGeometry(w + 1.8, podiumH + 3.2, d + 1.8), M.travertine);
+        pod.position.y = (podiumH - 1.6) * 0.5;
+        pod.castShadow = pod.receiveShadow = true;
+        g.add(pod);
+
+        // Front monumental steps (+Z face in local space)
+        for (let s = 0; s < 5; s++) {
+          const step = new THREE.Mesh(new THREE.BoxGeometry(w * 0.84, 0.45, 0.95), M.marblePlain);
+          step.position.set(0, podiumH - 0.25 - s * 0.45, d * 0.5 + 1.2 + s * 0.72);
+          g.add(step);
+        }
+
+        const baseY = podiumH + 0.8;
+        // Cella (inner sanctuary room)
+        const cellaD = d * 0.58;
+        const cella = new THREE.Mesh(new THREE.BoxGeometry(w * 0.78, h, cellaD), wallMat);
+        cella.position.set(0, baseY + h * 0.5, -d * 0.17);
+        cella.castShadow = cella.receiveShadow = true;
+        g.add(cella);
+
+        // Bronze sanctuary door
+        const door = new THREE.Mesh(new THREE.BoxGeometry(w * 0.24, h * 0.62, 0.35), M.bronze);
+        door.position.set(0, baseY + h * 0.31, -d * 0.17 + cellaD * 0.5 + 0.1);
+        g.add(door);
+
+        // Fluted Column Portico (Front + Sides)
+        const colGeo = new THREE.CylinderGeometry(0.45, 0.54, h, 10);
+        const capGeo = new THREE.BoxGeometry(1.3, 0.55, 1.3);
+        const addCol = (cx, cz) => {
+          const col = new THREE.Mesh(colGeo, colMat);
+          col.position.set(cx, baseY + h * 0.5, cz);
+          col.castShadow = true;
+          g.add(col);
+          const cap = new THREE.Mesh(capGeo, M.marblePlain);
+          cap.position.set(cx, baseY + h - 0.15, cz);
+          g.add(cap);
+        };
+
+        for (let i = 0; i < colsFront; i++) {
+          const fx = -w * 0.45 + (i / (colsFront - 1)) * (w * 0.9);
+          addCol(fx, d * 0.46);
+        }
+        // Deep pronao second row on outer columns
+        addCol(-w * 0.45, d * 0.24);
+        addCol(w * 0.45, d * 0.24);
+        // Side peristyle columns
+        for (let i = 1; i < colsSide; i++) {
+          const fz = d * 0.46 - (i / colsSide) * (d * 0.92);
+          addCol(-w * 0.45, fz);
+          addCol(w * 0.45, fz);
+        }
+
+        // Polychrome Entablature & Frieze
+        const ent = new THREE.Mesh(new THREE.BoxGeometry(w + 1.2, 1.65, d + 1.0), M.frieze);
+        ent.position.y = baseY + h + 0.82;
+        ent.castShadow = true;
+        g.add(ent);
+
+        // Triangular Pediment + Pitched Roof
+        const roofH = w * 0.22;
+        const pedShape = new THREE.Shape();
+        pedShape.moveTo(-w * 0.54, 0);
+        pedShape.lineTo(w * 0.54, 0);
+        pedShape.lineTo(0, roofH);
+        pedShape.closePath();
+        const roofGeo = new THREE.ExtrudeGeometry(pedShape, { depth: d + 1.4, bevelEnabled: false });
+        roofGeo.translate(0, 0, -(d + 1.4) * 0.5);
+        const roofMesh = new THREE.Mesh(roofGeo, gildedRoof ? M.gold : roofMat);
+        roofMesh.position.y = baseY + h + 1.65;
+        roofMesh.castShadow = true;
+        g.add(roofMesh);
+
+        // Painted Tympanum Triangle on front face
+        const tymp = new THREE.Mesh(new THREE.ShapeGeometry(pedShape), M.pompeianRed);
+        tymp.scale.set(0.84, 0.78, 1);
+        tymp.position.set(0, baseY + h + 1.85, (d + 1.45) * 0.5);
+        g.add(tymp);
+
+        if (quadriga) {
+          // Gilded Bronze Quadriga Chariot crowning Temple of Jupiter!
+          const quad = new THREE.Group();
+          quad.position.set(0, baseY + h + 1.65 + roofH + 1.1, d * 0.48);
+          const chariot = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2.4), M.gold);
+          quad.add(chariot);
+          for (let k = -1.5; k <= 1.5; k += 1) {
+            const horse = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.1, 2.2), M.gold);
+            horse.position.set(k * 1.05, 0.1, 1.8);
+            quad.add(horse);
+          }
+          g.add(quad);
+        }
+
+        if (addCollision) {
+          const cw = Math.abs(Math.cos(rotY)) * w + Math.abs(Math.sin(rotY)) * d;
+          const cd = Math.abs(Math.sin(rotY)) * w + Math.abs(Math.cos(rotY)) * d;
+          addBoxCollider(x, z, cw * 0.92, cd * 0.92);
+        }
+      }
+      scene.add(g);
+      return g;
+    }
+
+    // Two-Story Colonnaded Roman Basilica (Basilica Julia, Basilica Aemilia)
+    function buildBasilica(x, z, rotY, len, depth, redLower = false) {
+      const y = getTerrainHeight(x, z);
+      const g = new THREE.Group();
+      g.position.set(x, y - 0.5, z);
+      g.rotation.y = rotY;
+
+      // Stepped base
+      const base = new THREE.Mesh(new THREE.BoxGeometry(len + 2, 1.6, depth + 2), M.travertine);
+      base.position.y = 0.8;
+      base.receiveShadow = true;
+      g.add(base);
+
+      // Inner hall core
+      const core = new THREE.Mesh(new THREE.BoxGeometry(len - 5, 13.5, depth - 5), M.travertineDark);
+      core.position.y = 8.2;
+      core.castShadow = core.receiveShadow = true;
+      g.add(core);
+
+      // Two-tier open perimeter colonnade
+      const bays = Math.floor(len / 5.2);
+      const pierGeo1 = new THREE.CylinderGeometry(0.45, 0.5, 5.8, 10);
+      const pierGeo2 = new THREE.CylinderGeometry(0.38, 0.42, 5.2, 10);
+      for (let i = 0; i <= bays; i++) {
+        const px = -len * 0.48 + (i / bays) * (len * 0.96);
+        [-depth * 0.46, depth * 0.46].forEach((pz) => {
+          const p1 = new THREE.Mesh(pierGeo1, redLower ? M.pompeianRed : M.marble);
+          p1.position.set(px, 4.5, pz);
+          p1.castShadow = true;
+          g.add(p1);
+          const p2 = new THREE.Mesh(pierGeo2, M.marble);
+          p2.position.set(px, 10.6, pz);
+          p2.castShadow = true;
+          g.add(p2);
+        });
+      }
+
+      // Mid cornice & upper polychrome entablature
+      const midBand = new THREE.Mesh(new THREE.BoxGeometry(len + 0.6, 1.0, depth + 0.6), M.travertine);
+      midBand.position.y = 7.6;
+      g.add(midBand);
+
+      const topBand = new THREE.Mesh(new THREE.BoxGeometry(len + 1.0, 1.4, depth + 1.0), M.frieze);
+      topBand.position.y = 13.8;
+      g.add(topBand);
+
+      // Pitched terracotta clerestory roof
+      const shape = new THREE.Shape();
+      shape.moveTo(-depth * 0.52, 0); shape.lineTo(depth * 0.52, 0); shape.lineTo(0, 4.4); shape.closePath();
+      const rGeo = new THREE.ExtrudeGeometry(shape, { depth: len + 0.8, bevelEnabled: false });
+      rGeo.rotateY(Math.PI / 2);
+      rGeo.translate(-(len + 0.8) * 0.5, 14.5, 0);
+      const roof = new THREE.Mesh(rGeo, M.roof);
+      roof.castShadow = true;
+      g.add(roof);
+
+      scene.add(g);
+      const cw = Math.abs(Math.cos(rotY)) * len + Math.abs(Math.sin(rotY)) * depth;
+      const cd = Math.abs(Math.sin(rotY)) * len + Math.abs(Math.cos(rotY)) * depth;
+      addBoxCollider(x, z, cw * 0.94, cd * 0.94);
+    }
+
+    // Hollow Walk-Through Triumphal Arch (Arch of Titus)
+    function buildTriumphalArch(x, z, rotY) {
+      const y = getTerrainHeight(x, z);
+      const g = new THREE.Group();
+      g.position.set(x, y - 0.5, z);
+      g.rotation.y = rotY;
+
+      // Two massive side piers leaving a 7m wide central archway to walk right through!
+      const pierGeo = new THREE.BoxGeometry(4.2, 10.2, 4.6);
+      [-5.6, 5.6].forEach((px) => {
+        const pier = new THREE.Mesh(pierGeo, M.travertine);
+        pier.position.set(px, 5.1, 0);
+        pier.castShadow = pier.receiveShadow = true;
+        g.add(pier);
+        // Engaged fluted columns
+        [-2.35, 2.35].forEach((pz) => {
+          [-1.4, 1.4].forEach((ox) => {
+            const c = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 9.2, 10), M.marble);
+            c.position.set(px + ox, 4.8, pz);
+            g.add(c);
+          });
+        });
+      });
+
+      // Archway lintel & polychrome attic
+      const spandrel = new THREE.Mesh(new THREE.BoxGeometry(15.6, 2.2, 4.8), M.frieze);
+      spandrel.position.y = 11.1;
+      spandrel.castShadow = true;
+      g.add(spandrel);
+
+      const attic = new THREE.Mesh(new THREE.BoxGeometry(15.2, 3.2, 4.4), M.marblePlain);
+      attic.position.y = 13.8;
+      attic.castShadow = true;
+      g.add(attic);
+
+      // Gilded inscription plaque
+      const plaque = new THREE.Mesh(new THREE.BoxGeometry(9.5, 2.0, 4.55), M.travertine);
+      plaque.position.y = 13.8;
+      g.add(plaque);
+
+      scene.add(g);
+      // Collide only with the two side piers, leaving center road completely walkable!
+      const ca = Math.cos(rotY), sa = Math.sin(rotY);
+      [-5.6, 5.6].forEach((px) => {
+        addCircleCollider(x + px * ca, z - px * sa, 2.6);
+      });
+    }
+
+    // Flavian Amphitheatre (Colosseum — 4-Story Elliptical Monument)
+    function buildColosseum(cx, cz) {
+      const y = getTerrainHeight(cx, cz);
+      const g = new THREE.Group();
+      g.position.set(cx, y - 0.5, cz);
+      const rx = 44, rz = 35;
+      const bays = 32;
+
+      // 4 tiers of curved piers + entablatures + crimson banners + velarium masts
+      const pierGeo = new THREE.BoxGeometry(2.4, 30, 3.2);
+      const lintelGeo = new THREE.BoxGeometry(8.8, 2.1, 3.4);
+      const bannerGeo = new THREE.PlaneGeometry(3.4, 5.6);
+      const mastGeo = new THREE.CylinderGeometry(0.14, 0.18, 7.5, 6);
+
+      for (let i = 0; i < bays; i++) {
+        const a = (i / bays) * Math.PI * 2;
+        const px = Math.cos(a) * rx;
+        const pz = Math.sin(a) * rz;
+        const rot = -a + Math.PI / 2;
+
+        const pier = new THREE.Mesh(pierGeo, M.travertine);
+        pier.position.set(px, 15, pz);
+        pier.rotation.y = rot;
+        pier.castShadow = pier.receiveShadow = true;
+        g.add(pier);
+
+        // Horizontal tier rings & solid attic wall
+        [7.5, 15.0, 22.5, 29.0].forEach((ty, tier) => {
+          const lint = new THREE.Mesh(lintelGeo, tier === 3 ? M.travertine : M.travertineDark);
+          lint.position.set(px, ty, pz);
+          lint.rotation.y = rot;
+          if (tier === 3) lint.scale.y = 2.6;
+          g.add(lint);
+        });
+
+        // Crimson festival banners on every 4th bay
+        if (i % 4 === 0) {
+          const b = new THREE.Mesh(bannerGeo, M.crimsonBanner);
+          b.position.set(Math.cos(a) * (rx + 1.85), 11.8, Math.sin(a) * (rz + 1.85));
+          b.rotation.y = rot;
+          g.add(b);
+          animatedProps.push({ type: 'banner', mesh: b, phase: i });
+        }
+
+        // Velarium timber awning masts along the top rim
+        const mast = new THREE.Mesh(mastGeo, M.wood);
+        mast.position.set(Math.cos(a) * (rx + 0.6), 34.2, Math.sin(a) * (rz + 0.6));
+        g.add(mast);
+      }
+
+      // Inner dark elliptical bowl silhouette
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(rx * 0.84, rx * 0.68, 24, 28, 1, true), M.travertineDark);
+      inner.scale.set(1, 1, rz / rx);
+      inner.position.y = 12;
+      g.add(inner);
+
+      scene.add(g);
+      addCircleCollider(cx, cz, 40);
+    }
+
+    // Tabularium Cliff Facade (Forum West Wall rising to Capitoline Saddle)
+    function buildTabularium(x, z) {
+      const y = 2.0;
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+
+      // Massive rusticated tufa lower bastion
+      const bastion = new THREE.Mesh(new THREE.BoxGeometry(12, 13, 56), M.travertineDark);
+      bastion.position.y = 6.5;
+      bastion.castShadow = bastion.receiveShadow = true;
+      g.add(bastion);
+
+      // Upper vaulted arcade gallery overlooking the Forum
+      const galleryBack = new THREE.Mesh(new THREE.BoxGeometry(6, 9, 54), M.travertineDark);
+      galleryBack.position.set(-2.5, 17.5, 0);
+      g.add(galleryBack);
+
+      for (let i = -5; i <= 5; i++) {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 9, 1.8), M.travertine);
+        pier.position.set(4.5, 17.5, i * 4.8);
+        pier.castShadow = true;
+        g.add(pier);
+      }
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(13, 1.8, 57), M.frieze);
+      cornice.position.y = 22.8;
+      g.add(cornice);
+
+      scene.add(g);
+      addBoxCollider(x, z, 11, 52);
+    }
+
+    // Walk-In Patrician Domus (Aventine Hill — enter courtyard & see fountain!)
+    function buildWalkInDomus(cx, cz) {
+      const y = getTerrainHeight(cx, cz);
+      const g = new THREE.Group();
+      g.position.set(cx, y - 0.3, cz);
+      const w = 28, d = 26, h = 6.4;
+
+      // Mosaic courtyard floor
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, d), M.marblePlain);
+      floor.position.y = 0.25;
+      floor.receiveShadow = true;
+      g.add(floor);
+
+      // Outer brick walls with a wide open doorway facing West (-X toward the Aventine avenue)
+      const northW = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.2), M.brick);
+      northW.position.set(0, h * 0.5, -d * 0.5); northW.castShadow = true; g.add(northW);
+      const southW = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.2), M.brick);
+      southW.position.set(0, h * 0.5, d * 0.5); southW.castShadow = true; g.add(southW);
+      const eastW = new THREE.Mesh(new THREE.BoxGeometry(1.2, h, d), M.brick);
+      eastW.position.set(w * 0.5, h * 0.5, 0); eastW.castShadow = true; g.add(eastW);
+
+      // Pompeian red fresco inner accent walls
+      const fresco = new THREE.Mesh(new THREE.BoxGeometry(0.25, h * 0.82, d - 2.4), M.pompeianRed);
+      fresco.position.set(w * 0.5 - 0.72, h * 0.45, 0);
+      g.add(fresco);
+
+      // West entrance wall split with 6m archway opening!
+      [-8.5, 8.5].forEach((wz) => {
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(1.2, h, 9), M.brick);
+        seg.position.set(-w * 0.5, h * 0.5, wz);
+        seg.castShadow = true;
+        g.add(seg);
+      });
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 8.5), M.travertine);
+      lintel.position.set(-w * 0.5, h - 0.8, 0);
+      g.add(lintel);
+
+      // Inner Peristyle Colonnade framing open sky garden
+      const colGeo = new THREE.CylinderGeometry(0.26, 0.3, 4.6, 10);
+      for (let i = -2; i <= 2; i++) {
+        [-7.5, 7.5].forEach((cz2) => {
+          const c = new THREE.Mesh(colGeo, M.marble);
+          c.position.set(i * 4.2, 2.5, cz2);
+          g.add(c);
+        });
+      }
+      // Terracotta peristyle roof eaves around perimeter
+      const eaveN = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 0.7, 5.2), M.roof);
+      eaveN.position.set(0, h + 0.1, -d * 0.5 + 2.2); g.add(eaveN);
+      const eaveS = eaveN.clone(); eaveS.position.z = d * 0.5 - 2.2; g.add(eaveS);
+      const eaveE = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.7, d + 1), M.roof);
+      eaveE.position.set(w * 0.5 - 2.2, h + 0.1, 0); g.add(eaveE);
+
+      // Central Marble Impluvium Pool & Splashing Fountain
+      const basin = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.85, 6.2), M.marblePlain);
+      basin.position.set(0, 0.7, 0);
+      g.add(basin);
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 5.2), M.water);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(0, 1.15, 0);
+      g.add(pool);
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.45, 2.1, 10), M.bronze);
+      spout.position.set(0, 1.5, 0);
+      g.add(spout);
+
+      scene.add(g);
+      // Collide only with outer perimeter walls (leaving West entrance & courtyard walkable!)
+      addBoxCollider(cx, cz - d * 0.5, w, 1.6);
+      addBoxCollider(cx, cz + d * 0.5, w, 1.6);
+      addBoxCollider(cx + w * 0.5, cz, 1.6, d);
+    }
+
+    // Multi-story Roman Brick Insula Tenement
+    function buildInsula(x, z, w, d, floors, rotY = 0) {
+      const y = getTerrainHeight(x, z);
+      const h = floors * 3.2;
+      const g = new THREE.Group();
+      g.position.set(x, y - 0.5, z);
+      g.rotation.y = rotY;
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.brick);
+      body.position.y = h * 0.5;
+      body.castShadow = body.receiveShadow = true;
+      g.add(body);
+
+      // Red-painted lower wainscot
+      const wain = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 1.8, d + 0.12), M.pompeianRed);
+      wain.position.y = 0.9;
+      g.add(wain);
+
+      // Timber balconies
+      for (let f = 1; f < floors; f++) {
+        const bal = new THREE.Mesh(new THREE.BoxGeometry(w * 0.65, 0.35, 1.1), M.wood);
+        bal.position.set(0, f * 3.2, d * 0.5 + 0.5);
+        g.add(bal);
+      }
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.8, d + 0.8), M.roof);
+      roof.position.y = h + 0.4;
+      g.add(roof);
+
+      scene.add(g);
+      const cw = Math.abs(Math.cos(rotY)) * w + Math.abs(Math.sin(rotY)) * d;
+      const cd = Math.abs(Math.sin(rotY)) * w + Math.abs(Math.cos(rotY)) * d;
+      addBoxCollider(x, z, cw * 0.9, cd * 0.9);
+    }
+
+    // Mediterranean Umbrella Pine & Italian Cypress Trees
+    function buildTree(x, z, type = 'pine', scale = 1.0) {
+      const y = getTerrainHeight(x, z);
+      if (y < 0.8) return;
+      const g = new THREE.Group();
+      g.position.set(x, y - 0.2, z);
+      g.scale.setScalar(scale);
+
+      if (type === 'pine') {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 9.5, 7), M.wood);
+        trunk.position.y = 4.75; trunk.castShadow = true; g.add(trunk);
+        const canopy = new THREE.Mesh(new THREE.SphereGeometry(4.4, 9, 7), M.foliagePine);
+        canopy.scale.set(1.25, 0.42, 1.25);
+        canopy.position.y = 9.8; canopy.castShadow = true; g.add(canopy);
+      } else {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.2, 6), M.wood);
+        trunk.position.y = 1.1; g.add(trunk);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.45, 10.5, 8), M.foliageCypress);
+        cone.position.y = 6.8; cone.castShadow = true; g.add(cone);
+      }
+      scene.add(g);
+    }
+
+    // Market Stall under Canvas Awning
+    function buildMarketStall(x, z, rotY = 0) {
+      const y = getTerrainHeight(x, z);
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      const tbl = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 1.4), M.wood);
+      tbl.position.y = 0.5; g.add(tbl);
+      [-1.4, 1.4].forEach((px) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 5), M.wood);
+        post.position.set(px, 1.3, 0); g.add(post);
+      });
+      const awn = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 2.2), M.awning);
+      awn.position.set(0, 2.65, 0); awn.rotation.x = 0.18; g.add(awn);
+      scene.add(g);
+    }
+
+    // =========================================================================
+    // 6. POPULATE ALL 6 DISTRICTS OF 145 CE ROME
+    // =========================================================================
+    function buildRomeWorld() {
+      buildTerrain();
+
+      // --- DISTRICT 1: COLOSSEUM VALLEY ---
+      buildColosseum(238, 18);
+
+      // Colossus of Sol (100ft Gilded Bronze Sun God on Marble Plinth)
+      {
+        const x = 186, z = -10, y = getTerrainHeight(x, z);
+        const g = new THREE.Group(); g.position.set(x, y, z);
+        const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.5, 7.5, 6.5), M.marblePlain);
+        plinth.position.y = 3.75; plinth.castShadow = true; g.add(plinth);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.7, 13, 10), M.gold);
+        body.position.y = 14; body.castShadow = true; g.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(1.35, 10, 10), M.gold);
+        head.position.y = 21.8; g.add(head);
+        for (let i = 0; i < 7; i++) {
+          const a = -1.2 + i * 0.4;
+          const ray = new THREE.Mesh(new THREE.ConeGeometry(0.18, 2.6, 5), M.gold);
+          ray.position.set(Math.sin(a) * 2.2, 22.8 + Math.cos(a) * 1.4, 0);
+          ray.rotation.z = -a; g.add(ray);
+        }
+        scene.add(g);
+        addBoxCollider(x, z, 6.8, 6.8);
+      }
+
+      // Meta Sudans Fountain (Conical Marble Fountain + Water Spray)
+      {
+        const x = 192, z = 24, y = getTerrainHeight(x, z);
+        const g = new THREE.Group(); g.position.set(x, y, z);
+        const basin = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 6.0, 1.2, 20), M.marblePlain);
+        basin.position.y = 0.6; g.add(basin);
+        const waterDisk = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.0, 0.15, 20), M.water);
+        waterDisk.position.y = 1.15; g.add(waterDisk);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.8, 9.5, 16), M.brick);
+        cone.position.y = 5.4; cone.castShadow = true; g.add(cone);
+        // Animated splash drops
+        const dropGeo = new THREE.SphereGeometry(0.18, 5, 5);
+        const dropMat = new THREE.MeshBasicMaterial({ color: 0xe6f2ff, transparent: true, opacity: 0.72 });
+        for (let i = 0; i < 16; i++) {
+          const d = new THREE.Mesh(dropGeo, dropMat);
+          g.add(d);
+          animatedProps.push({ type: 'fountain', mesh: d, phase: (i / 16) * Math.PI * 2, radius: 1.4 + (i % 3) * 0.7, topY: 10.2 });
+        }
+        scene.add(g);
+        addCircleCollider(x, z, 6.0);
+      }
+
+      // Temple of Venus and Roma (Velian Terrace)
+      buildTemple({ x: 162, z: -36, rotY: Math.PI / 2, w: 22, d: 34, h: 12, podiumH: 3.0, colsFront: 8, colsSide: 8, gildedRoof: true });
+
+      // --- DISTRICT 2: VELIAN RIDGE & VIA SACRA ---
+      buildTriumphalArch(135, 0, Math.PI / 2);
+      buildMarketStall(152, 11, 0.1);
+      buildMarketStall(152, -11, -0.1);
+      buildMarketStall(116, 10, 0.05);
+      buildMarketStall(116, -10, -0.05);
+
+      // --- DISTRICT 3: THE WHOLE ROMAN FORUM ---
+      // Temple of Antoninus & Faustina (141 CE, Green Cipollino Marble Columns!)
+      buildTemple({ x: 84, z: -34, rotY: 0, w: 15, d: 21, h: 11, podiumH: 3.2, colsFront: 6, colsSide: 5, colMat: M.cipollino, wallMat: M.travertine });
+
+      // Temple of Vesta (Circular with Sacred Flame & Smoke!)
+      buildTemple({ x: 66, z: 26, w: 11, h: 7.5, podiumH: 2.0, colsFront: 14, circular: true });
+      {
+        const fx = 66, fz = 26, fy = getTerrainHeight(fx, fz) + 12.2;
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.2, 8), new THREE.MeshBasicMaterial({ color: 0xff8c2b }));
+        flame.position.set(fx, fy, fz); scene.add(flame);
+        const fireLight = new THREE.PointLight(0xff8020, 18, 26);
+        fireLight.position.set(fx, fy + 0.5, fz); scene.add(fireLight);
+        animatedProps.push({ type: 'flame', mesh: flame, light: fireLight, baseY: fy });
+      }
+
+      // House of the Vestals Courtyard Walls
+      buildInsula(88, 46, 26, 16, 2, 0);
+
+      // Temple of Divus Julius (East end of central square)
+      buildTemple({ x: 50, z: 0, rotY: -Math.PI / 2, w: 13, d: 15, h: 9.2, podiumH: 2.8, colsFront: 6, colsSide: 4 });
+
+      // Basilica Aemilia (North flank — painted red lower columns)
+      buildBasilica(22, -34, 0, 56, 19, true);
+
+      // Basilica Julia (South flank — monumental two-story travertine law courts)
+      buildBasilica(6, 33, 0, 62, 22, false);
+
+      // Temple of Castor & Pollux (Soaring Corinthian Temple)
+      buildTemple({ x: 46, z: 33, rotY: Math.PI, w: 15, d: 22, h: 12.5, podiumH: 4.2, colsFront: 6, colsSide: 6 });
+
+      // Curia Julia (Senate House)
+      {
+        const x = -18, z = -34, y = getTerrainHeight(x, z);
+        const g = new THREE.Group(); g.position.set(x, y, z);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(15, 16, 21), M.brick);
+        body.position.y = 8; body.castShadow = body.receiveShadow = true; g.add(body);
+        const stuccoLower = new THREE.Mesh(new THREE.BoxGeometry(15.2, 7, 21.2), M.stucco);
+        stuccoLower.position.y = 3.5; g.add(stuccoLower);
+        const door = new THREE.Mesh(new THREE.BoxGeometry(3.8, 6.2, 0.4), M.bronze);
+        door.position.set(0, 3.2, 10.6); g.add(door);
+        const ped = new THREE.Mesh(new THREE.ConeGeometry(11.5, 4.2, 4), M.roof);
+        ped.rotation.y = Math.PI / 4; ped.position.y = 18.1; g.add(ped);
+        scene.add(g);
+        addBoxCollider(x, z, 15.2, 21.2);
+      }
+
+      // The Rostra (Speakers' Platform with Bronze Warship Rams & Golden Milestone)
+      {
+        const x = -22, z = 0, y = getTerrainHeight(x, z);
+        const g = new THREE.Group(); g.position.set(x, y, z);
+        const plat = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.1, 18), M.marblePlain);
+        plat.position.y = 1.55; plat.castShadow = plat.receiveShadow = true; g.add(plat);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.9, 18.1), M.frieze);
+        rail.position.y = 3.35; g.add(rail);
+        // Six bronze naval prows (rostra) projecting east into the Forum
+        for (let i = -2.5; i <= 2.5; i += 1) {
+          const prow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.2, 6), M.bronze);
+          prow.rotation.z = -Math.PI / 2;
+          prow.position.set(4.5, 2.0, i * 2.8);
+          g.add(prow);
+        }
+        // Milliarium Aureum (Golden Milestone)
+        const mile = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.68, 4.2, 12), M.gold);
+        mile.position.set(-4.5, 2.1, 10.8); g.add(mile);
+        scene.add(g);
+        addBoxCollider(x, z, 8, 18.2);
+      }
+
+      // Temple of Saturn (State Treasury at Forum West)
+      buildTemple({ x: -39, z: 12, rotY: Math.PI / 2, w: 15, d: 21, h: 11.5, podiumH: 4.5, colsFront: 6, colsSide: 5, gildedRoof: false });
+
+      // Temple of Vespasian & Temple of Concord flanking Tabularium base
+      buildTemple({ x: -46, z: -12, rotY: Math.PI / 2, w: 11, d: 14, h: 9.5, podiumH: 3.0, colsFront: 6, colsSide: 3 });
+      buildTemple({ x: -46, z: -30, rotY: Math.PI / 2, w: 16, d: 13, h: 10, podiumH: 3.4, colsFront: 6, colsSide: 3 });
+
+      // Tabularium Cliff Facade
+      buildTabularium(-62, -10);
+
+      // Palatine Hill Imperial Palaces (Domus Tiberiana / Augustana backdrop looming south of Forum)
+      buildBasilica(46, 106, 0.05, 68, 28, false);
+      buildBasilica(102, 118, -0.08, 46, 24, true);
+
+      // --- DISTRICT 4: CAPITOLINE HILL ---
+      // Colossal Temple of Jupiter Optimus Maximus (Gilded Roof + Quadriga!)
+      buildTemple({
+        x: -112, z: 22, rotY: 0, w: 26, d: 34, h: 14.5, podiumH: 4.2,
+        colsFront: 6, colsSide: 6, colMat: M.marble, wallMat: M.travertine,
+        gildedRoof: true, quadriga: true
+      });
+
+      // Temple of Juno Moneta on the Northern Arx Peak
+      buildTemple({
+        x: -98, z: -48, rotY: 0.25, w: 16, d: 22, h: 10.5, podiumH: 3.0,
+        colsFront: 6, colsSide: 5
+      });
+
+      // Capitoline Honorific Columns & Marble Balustrade at Tabularium Overlook
+      for (let i = -3; i <= 3; i++) {
+        const bx = -70, bz = -10 + i * 4.5;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.3, 4.2), M.marblePlain);
+        post.position.set(bx, getTerrainHeight(bx, bz) + 0.65, bz);
+        scene.add(post);
+      }
+
+      // --- DISTRICT 5: FORUM BOARIUM, TIBER DOCKS & CIRCUS MAXIMUS ---
+      // Temple of Hercules Victor (Circular Pentelic Marble)
+      buildTemple({ x: -108, z: 122, w: 13, h: 8.8, podiumH: 2.0, colsFront: 18, circular: true });
+      // Temple of Portunus (Rectangular Harbor Temple)
+      buildTemple({ x: -126, z: 118, rotY: 0.2, w: 10, d: 16, h: 8.2, podiumH: 2.2, colsFront: 4, colsSide: 4 });
+
+      // Pons Aemilius Stone Bridge across the Tiber (Walkable!)
+      {
+        const g = new THREE.Group();
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(66, 1.4, 9.6), M.travertine);
+        deck.position.set(-167, 3.3, 142); deck.castShadow = deck.receiveShadow = true; g.add(deck);
+        [-4.5, 4.5].forEach((rz) => {
+          const para = new THREE.Mesh(new THREE.BoxGeometry(66, 1.2, 0.7), M.marblePlain);
+          para.position.set(-167, 4.5, 142 + rz); g.add(para);
+        });
+        for (let px = -190; px <= -144; px += 15) {
+          const pier = new THREE.Mesh(new THREE.BoxGeometry(4.2, 7.5, 10.6), M.travertineDark);
+          pier.position.set(px, 0.2, 142); g.add(pier);
+        }
+        scene.add(g);
+      }
+
+      // Tiber Timber Treadwheel Crane & Moored Ostia Grain Barges
+      {
+        const cx = -145, cz = 160, cy = getTerrainHeight(cx, cz);
+        const cg = new THREE.Group(); cg.position.set(cx, cy, cz);
+        const wheel = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.28, 8, 18), M.wood);
+        wheel.position.set(0, 3.0, 0); cg.add(wheel);
+        const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 11.5, 6), M.wood);
+        boom.position.set(-3.2, 5.4, 0); boom.rotation.z = 0.62; cg.add(boom);
+        scene.add(cg);
+
+        // 3 Wooden Cargo Barges bobbing on the Tiber
+        [112, 162, 198].forEach((bz, idx) => {
+          const bx = getTiberCenter(bz) + 12;
+          const bg = new THREE.Group(); bg.position.set(bx, -0.1, bz);
+          const hull = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.8, 16), M.wood);
+          hull.castShadow = true; bg.add(hull);
+          // Cargo sacks / amphorae
+          for (let k = -4; k <= 4; k += 2.6) {
+            const amp = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.32, 1.4, 8), M.ochreWall);
+            amp.position.set((k % 2) * 1.1, 1.2, k); bg.add(amp);
+          }
+          scene.add(bg);
+          animatedProps.push({ type: 'boat', mesh: bg, baseY: -0.1, phase: idx * 2.1 });
+        });
+      }
+
+      // Transtiberim Brick Insulae across the Pons Aemilius (West Bank)
+      buildInsula(-214, 126, 18, 14, 4, 0.06);
+      buildInsula(-216, 158, 19, 15, 5, -0.04);
+      buildInsula(-236, 142, 16, 22, 4, 0);
+      buildMarketStall(-203, 134, Math.PI / 2);
+
+      // Circus Maximus Valley (Spina Barrier, Egyptian Obelisk & South/North Seating Tiers)
+      {
+        const y = 2.1;
+        const spina = new THREE.Mesh(new THREE.BoxGeometry(118, 2.2, 6.2), M.marblePlain);
+        spina.position.set(40, y + 1.1, 196); scene.add(spina);
+        // Tall Egyptian Obelisk on the Spina
+        const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.25, 22, 4), M.pompeianRed);
+        ob.position.set(40, y + 13, 196); ob.castShadow = true; scene.add(ob);
+        // Tiered seating embankments north & south
+        [167, 225].forEach((sz) => {
+          const cavea = new THREE.Mesh(new THREE.BoxGeometry(148, 8.5, 12), M.travertine);
+          cavea.position.set(40, y + 4.2, sz); cavea.receiveShadow = true; scene.add(cavea);
+        });
+        addBoxCollider(40, 196, 118, 6.4);
+      }
+
+      // --- DISTRICT 6: THE AVENTINE HILL ---
+      // Temple of Diana Aventinensis (Grand Sanctuary Plateau)
+      buildTemple({
+        x: -40, z: 304, rotY: Math.PI, w: 20, d: 28, h: 12.2, podiumH: 3.2,
+        colsFront: 6, colsSide: 6, colMat: M.marble, roofMat: M.roof
+      });
+
+      // Temple of Juno Regina (Northwestern Brow overlooking Tiber Docks)
+      buildTemple({
+        x: -88, z: 274, rotY: Math.PI * 0.85, w: 15, d: 21, h: 10.5, podiumH: 2.8,
+        colsFront: 6, colsSide: 5
+      });
+
+      // Walk-In Aristocratic Aventine Domus (Peristyle Garden & Fountain)
+      buildWalkInDomus(16, 286);
+
+      // Baths of Licinius Sura (Vaulted Brick Bathhouse overlooking Circus Maximus)
+      buildInsula(26, 246, 28, 18, 3, -0.05);
+
+      // Aventine Belvedere Marble Parapet overlooking Rome
+      for (let i = -3; i <= 3; i++) {
+        const px = -72 + i * 4.5, pz = 242;
+        const p = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.1, 0.8), M.marblePlain);
+        p.position.set(px, getTerrainHeight(px, pz) + 0.55, pz);
+        scene.add(p);
+      }
+
+      // Mediterranean Umbrella Pines & Italian Cypresses across Hills & Gardens
+      const treeSpots = [
+        // Aventine Hill Groves (lush, tranquil)
+        [-64, 260, 'pine', 1.15], [-56, 286, 'cypress', 1.1], [-22, 272, 'pine', 1.2],
+        [-12, 304, 'cypress', 1.2], [4, 264, 'pine', 1.1], [-76, 294, 'pine', 1.15],
+        [-102, 256, 'cypress', 1.05], [-104, 286, 'pine', 1.0], [-20, 326, 'pine', 1.25],
+        [36, 278, 'cypress', 1.15], [38, 304, 'pine', 1.1], [-66, 314, 'cypress', 1.1],
+        [-38, 254, 'cypress', 1.0], [-14, 248, 'pine', 1.1],
+        // Palatine Hill Slopes
+        [18, 84, 'cypress', 1.2], [42, 82, 'pine', 1.25], [72, 86, 'cypress', 1.15],
+        [94, 88, 'pine', 1.2], [116, 94, 'cypress', 1.1], [24, 134, 'pine', 1.1],
+        // Capitoline Hill Slopes & Arx
+        [-78, -32, 'cypress', 1.1], [-126, -12, 'pine', 1.15], [-124, 48, 'cypress', 1.1],
+        [-84, -64, 'pine', 1.05], [-66, 56, 'cypress', 1.0],
+        // Velian Ridge & Colosseum Edge
+        [152, -56, 'pine', 1.1], [176, -54, 'cypress', 1.05], [172, 48, 'pine', 1.1]
+      ];
+      treeSpots.forEach(([tx, tz, kind, sc]) => buildTree(tx, tz, kind, sc));
+    }
+
+    // =========================================================================
+    // 7. ANIMATED WALKING ROMAN CITIZENS (Historically Accurate Tunics & Togas)
+    // =========================================================================
+    const citizens = [];
+    function buildCitizens() {
+      const tunicColors = [0x7e6d57, 0x6b5c49, 0x8b6c52, 0x5c5347, 0x7c4f3e, 0x525d66, 0x9b896d];
+      const togaMat = new THREE.MeshStandardMaterial({ color: 0xeee5d1, roughness: 0.85 });
+      const headMat = new THREE.MeshStandardMaterial({ color: 0xc99c77, roughness: 0.8 });
+      const purpleTrim = new THREE.MeshStandardMaterial({ color: 0x6e2443, roughness: 0.75 });
+
+      const routes = [
+        // Forum promenade
+        [[-22, 8], [40, 8], [86, 4], [40, -10], [-16, -12]],
+        // Via Sacra to Colosseum
+        [[90, 0], [135, 0], [188, 8], [198, 18], [178, 12]],
+        // Forum Boarium & Docks
+        [[-88, 138], [-134, 142], [-134, 160], [-96, 166]],
+        // Capitoline Summit
+        [[-78, 8], [-90, -10], [-94, -32], [-88, 12]],
+        // Aventine Promenade
+        [[-72, 250], [-48, 272], [-8, 280], [2, 284]]
+      ];
+
+      const bodyGeo = new THREE.CylinderGeometry(0.24, 0.34, 1.25, 7);
+      const headGeo = new THREE.SphereGeometry(0.19, 7, 7);
+
+      for (let i = 0; i < 64; i++) {
+        const route = routes[i % routes.length];
+        const isSenator = i % 8 === 0;
+        const g = new THREE.Group();
+
+        const bMat = isSenator ? togaMat : new THREE.MeshStandardMaterial({
+          color: tunicColors[i % tunicColors.length], roughness: 0.9
+        });
+        const body = new THREE.Mesh(bodyGeo, bMat);
+        body.position.y = 0.82; body.castShadow = true; g.add(body);
+
+        if (isSenator) {
+          const sash = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.56), purpleTrim);
+          sash.position.y = 1.05; sash.rotation.z = 0.4; g.add(sash);
+        }
+
+        const head = new THREE.Mesh(headGeo, headMat);
+        head.position.y = 1.64; g.add(head);
+
+        const wpIdx = i % route.length;
+        const start = route[wpIdx];
+        const jitterX = (Math.random() - 0.5) * 6;
+        const jitterZ = (Math.random() - 0.5) * 6;
+        g.position.set(start[0] + jitterX, getWalkHeight(start[0], start[1]), start[1] + jitterZ);
+        scene.add(g);
+
+        citizens.push({
+          mesh: g, route, targetIdx: (wpIdx + 1) % route.length,
+          speed: 1.4 + Math.random() * 1.1, phase: Math.random() * Math.PI * 2,
+          offsetX: jitterX * 0.5, offsetZ: jitterZ * 0.5
+        });
+      }
+    }
+
+    // =========================================================================
+    // 8. LANDMARKS, DISTRICTS & HYBRID 35MM DOCUMENTARY STILLS
+    // =========================================================================
+    const LANDMARKS = [
+      {
+        id: 'colosseum', district: 'Colosseum Valley', name: 'Flavian Amphitheatre',
+        latin: 'Amphitheatrum Flavium · Regio III', x: 196, z: 16, spawnYaw: -1.4, radius: 34,
+        still: 'station-1-colosseum.jpg',
+        body: 'In 145 CE the Colosseum stands completely intact—four stories of sunlit travertine, marble statues in every upper arch, crimson banners, and 240 timber masts rigging the linen velarium awning.',
+        detail: 'Beside the square stand the 100-foot gilded bronze Colossus of Sol and the splashing conical Meta Sudans fountain.'
+      },
+      {
+        id: 'arch-titus', district: 'Velian Ridge', name: 'Arch of Titus & Via Sacra',
+        latin: 'Summa Sacra Via (81 CE)', x: 135, z: 0, spawnYaw: 1.57, radius: 18,
+        still: 'station-2-via-sacra.jpg',
+        body: 'Crowning the crest of the Velia, the Arch of Titus frames your descent down the volcanic basalt flagstones of the Sacred Way straight into the civic canyon of the Roman Forum.',
+        detail: 'You can walk directly beneath the archway—in 145 CE its marble triumphal reliefs were brightly painted in ochre, crimson, and gold leaf.'
+      },
+      {
+        id: 'antoninus', district: 'Roman Forum', name: 'Temple of Antoninus & Faustina',
+        latin: 'Templum Divi Antonini et Divae Faustinae', x: 84, z: -18, spawnYaw: 0, radius: 18,
+        body: 'Dedicated just four years ago in 141 CE for Emperor Antoninus Pius’s late empress, its tall monolithic green-veined Cipollino marble columns still look razor-sharp and brand new.',
+        detail: 'Look across the Via Sacra to the south to spot the circular Temple of Vesta and its burning sacred hearth.'
+      },
+      {
+        id: 'vesta', district: 'Roman Forum', name: 'Temple of Vesta & Vestal House',
+        latin: 'Aedes Vestae · Atrium Vestae', x: 66, z: 16, spawnYaw: Math.PI, radius: 16,
+        body: 'A thin curl of woodsmoke rises day and night from this circular marble shrine where the six Vestal Virgins tend Rome’s sacred fire—believed to guarantee the survival of the state.',
+        detail: 'Directly behind sits the tranquil multi-story courtyard residence of the Vestals at the foot of the Palatine.'
+      },
+      {
+        id: 'forum-plaza', district: 'Roman Forum', name: 'Heart of the Roman Forum',
+        latin: 'Forum Romanum · Basilica Julia & Aemilia', x: 18, z: 0, spawnYaw: 1.57, radius: 24,
+        still: 'station-3-forum.jpg',
+        body: 'Flanked north by the banking halls of the Basilica Aemilia (with red-washed lower columns) and south by the roaring civil law courts of the Basilica Julia, this marble square is the administrative pulse of the empire.',
+        detail: 'Ahead rises the Rostra, the Temple of Saturn, and the towering arched cliff wall of the Tabularium carrying Capitoline Hill.'
+      },
+      {
+        id: 'rostra-curia', district: 'Roman Forum', name: 'The Rostra & Curia Julia',
+        latin: 'Rostra Augusti · Senate House', x: -12, z: -10, spawnYaw: 1.8, radius: 18,
+        body: 'From the bronze warship-rammed Rostra, magistrates address public assemblies while 600 senators debate behind the open bronze doors of the brick-and-stucco Curia Julia immediately to the north.',
+        detail: 'Beside the Rostra gleams the gilded Milliarium Aureum—the Golden Milestone from which road distances across the empire were reckoned.'
+      },
+      {
+        id: 'saturn-clivus', district: 'Roman Forum', name: 'Temple of Saturn & Clivus Capitolinus',
+        latin: 'Aerarium Saturni · Ascent to Capitoline', x: -34, z: 22, spawnYaw: 2.3, radius: 16,
+        body: 'The locked podium chambers beneath the Temple of Saturn house the Aerarium—the Roman state treasury of gold bullion and tax ledgers. Just south begins the paved switchback ascent up Capitoline Hill.',
+        detail: 'Follow the dark basalt road winding uphill from here to climb all the way onto the Capitoline summit.'
+      },
+      {
+        id: 'tabularium', district: 'Capitoline Hill', name: 'Tabularium Terrace Overlook',
+        latin: 'Asylum · State Archives Overlook', x: -78, z: -8, spawnYaw: -1.57, radius: 16,
+        body: 'Standing high atop the saddle of Capitoline Hill above the arched Tabularium gallery, you command a sweeping view down the entire Roman Forum, past the Arch of Titus to the distant Colosseum.',
+        detail: 'From this saddle you can walk south to the colossal Temple of Jupiter or north to the Arx peak.'
+      },
+      {
+        id: 'jupiter', district: 'Capitoline Hill', name: 'Temple of Jupiter Optimus Maximus',
+        latin: 'Area Capitolina · Capitolium', x: -94, z: 18, spawnYaw: 1.4, radius: 24,
+        body: 'The most sacred temple in the Roman world: a colossal hexastyle sanctuary on the southern peak of the Capitoline, crowned with blinding gilded bronze roof tiles and a bronze four-horse chariot (quadriga).',
+        detail: 'Every Roman triumphal procession climbed the Clivus Capitolinus to conclude with a sacrifice right here before Jupiter, Juno, and Minerva.'
+      },
+      {
+        id: 'arx', district: 'Capitoline Hill', name: 'The Arx & Temple of Juno Moneta',
+        latin: 'Arx Capitolina · Roman Mint', x: -96, z: -34, spawnYaw: 0.2, radius: 18,
+        body: 'The fortified northern citadel of Capitoline Hill, crowned by the Temple of Juno Moneta ("Juno the Warner")—whose adjacent imperial mint gave the modern English language the word "money".',
+        detail: 'Look west across the Campus Martius and Tiber River, or south back toward the gilded roof of Jupiter’s temple.'
+      },
+      {
+        id: 'forum-boarium', district: 'Tiber & Forum Boarium', name: 'Forum Boarium & Tiber Docks',
+        latin: 'Portus Tiberinus · Hercules & Portunus', x: -116, z: 138, spawnYaw: 1.57, radius: 26,
+        still: 'station-4-tiber.jpg',
+        body: 'Rome’s ancient riverfront cattle market and harbor quay, overlooked by the round marble Temple of Hercules Victor and the Temple of Portunus, god of harbors.',
+        detail: 'Along the muddy Tiber bank, timber treadwheel cranes unload Spanish olive oil amphorae and Egyptian grain from Ostia river barges.'
+      },
+      {
+        id: 'transtiberim', district: 'Transtiberim', name: 'Pons Aemilius & Transtiberim',
+        latin: 'Regio XIV Transtiberim', x: -202, z: 142, spawnYaw: 1.57, radius: 22,
+        still: 'station-5-transtiberim.jpg',
+        body: 'Crossing the stone arches of the Pons Aemilius takes you into Rome’s dense west-bank working quarter—narrow cobblestone alleys lined with four- and five-story brick-and-timber insulae apartment blocks.',
+        detail: 'Home to dock porters, Syrian glassblowers, tanners, river boatmen, and steaming street-corner thermopolia.'
+      },
+      {
+        id: 'circus-maximus', district: 'Circus Maximus', name: 'Circus Maximus Valley',
+        latin: 'Vallis Murcia · Chariot Stadium', x: -32, z: 196, spawnYaw: -1.57, radius: 26,
+        body: 'Filling the long valley between the Palatine imperial palaces and the Aventine Hill stretches the Circus Maximus—capable of seating 150,000 spectators for four-horse chariot races around its obelisk-topped spina.',
+        detail: 'Just west of here, the paved Clivus Publicius begins its climb up onto the leafy Aventine Hill.'
+      },
+      {
+        id: 'aventine-belvedere', district: 'Aventine Hill', name: 'Aventine Belvedere & Juno Regina',
+        latin: 'Clivus Publicius · Aventinus', x: -74, z: 248, spawnYaw: 0.2, radius: 20,
+        body: 'Climbing the Clivus Publicius brings you out of the urban roar onto the cool, pine-scented brow of the Aventine Hill—standing beside the Temple of Juno Regina with a panorama north across the Tiber, Palatine, and Capitoline.',
+        detail: 'Listen as the traffic and river rumble below fade into Mediterranean breeze and birdsong.'
+      },
+      {
+        id: 'diana-aventine', district: 'Aventine Hill', name: 'Temple of Diana Aventinensis',
+        latin: 'Aedes Dianae · Aventine Plateau', x: -40, z: 276, spawnYaw: Math.PI, radius: 22,
+        body: 'One of Rome’s oldest sanctuaries, dedicated to Diana as a federal shrine shared with the Latin cities—surrounded by shaded groves of Mediterranean umbrella pines and cypresses.',
+        detail: 'Under Antoninus Pius, the Aventine has evolved from a plebeian stronghold into one of Rome’s most sought-after aristocratic residential quarters.'
+      },
+      {
+        id: 'aventine-domus', district: 'Aventine Hill', name: 'Aventine Patrician Domus (Walk-In)',
+        latin: 'Domus Privata · Peristyle Garden', x: -2, z: 286, spawnYaw: -1.57, radius: 18,
+        body: 'Behind plain windowless brick walls facing the street, wealthy Roman senators and equestrians lived inward—walk straight through the open western doorway into the sunlit peristyle courtyard.',
+        detail: 'Inside you will find marble colonnades, Pompeian-red frescoes, and a cool splashing impluvium fountain far removed from the crowded tenements by the river.'
+      }
+    ];
+
+    // =========================================================================
+    // 9. SPATIAL WEB AUDIO ENGINE (District-Blended Ambience + Footsteps)
+    // =========================================================================
+    class SpatialRomeAudio {
+      constructor() {
+        this.ctx = null; this.enabled = false;
+        this.gains = {}; this.master = null;
+        this.stepTimer = 0;
+      }
+      init() {
+        if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.0001;
+        this.master.connect(this.ctx.destination);
+
+        const mkNoise = () => {
+          const len = this.ctx.sampleRate * 3;
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04;
+            d[i] = last * 2.5;
+          }
+          return buf;
+        };
+        const buf = mkNoise();
+        const addLayer = (key, freq, q) => {
+          const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+          const g = this.ctx.createGain(); g.gain.value = 0.001;
+          src.connect(f); f.connect(g); g.connect(this.master);
+          src.start();
+          this.gains[key] = g;
+        };
+        addLayer('crowd', 380, 1.7);      // Forum & Colosseum urban chatter
+        addLayer('water', 1100, 1.3);     // Tiber River & Meta Sudans fountain
+        addLayer('breeze', 620, 0.9);     // High Capitoline & Aventine pine wind
+      }
+      setEnabled(on) {
+        this.enabled = on;
+        if (on) {
+          this.init();
+          this.master.gain.setTargetAtTime(0.42, this.ctx.currentTime, 0.3);
+        } else if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.2);
+        }
+      }
+      update(px, py, pz, speed, dt) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Distance to Forum / Colosseum crowd centers
+        const dForum = Math.hypot(px - 22, pz);
+        const dCol = Math.hypot(px - 205, pz - 15);
+        const crowdLvl = Math.max(0.03, 0.24 * Math.exp(-Math.min(dForum, dCol) / 110));
+
+        // Distance to Tiber or Meta Sudans fountain
+        const dRiver = Math.abs(px - getTiberCenter(pz));
+        const dFount = Math.hypot(px - 192, pz - 24);
+        const dDomusF = Math.hypot(px - 16, pz - 286);
+        const waterLvl = Math.max(0.01, 0.26 * Math.exp(-Math.min(dRiver, dFount * 1.4, dDomusF * 2.2) / 38));
+
+        // Hilltop breeze increases with elevation (Capitoline & Aventine!)
+        const breezeLvl = 0.04 + smoothstep(6, 26, py) * 0.22;
+
+        this.gains.crowd.gain.setTargetAtTime(crowdLvl, now, 0.2);
+        this.gains.water.gain.setTargetAtTime(waterLvl, now, 0.2);
+        this.gains.breeze.gain.setTargetAtTime(breezeLvl, now, 0.2);
+
+        // Footsteps synced to walking/running speed
+        if (speed > 0.6 && !player.flying) {
+          this.stepTimer -= dt * (speed / 5.5);
+          if (this.stepTimer <= 0) {
+            this.stepTimer = 0.44;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            const onStone = py < 16 || isOnRoad(px, pz);
+            osc.frequency.setValueAtTime(onStone ? 125 + Math.random() * 25 : 85 + Math.random() * 18, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.065);
+            g.gain.setValueAtTime(0.11, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+            osc.connect(g); g.connect(this.master);
+            osc.start(now); osc.stop(now + 0.08);
+          }
+        }
+      }
+    }
+    const audio = new SpatialRomeAudio();
+
+    // =========================================================================
+    // 10. PLAYER STATE, GAME CONTROLS & COLLISION
+    // =========================================================================
+    const player = {
+      x: 18, y: 3.7, z: 6,
+      yaw: 1.57, pitch: -0.04,
+      eyeHeight: 1.75,
+      sprinting: false,
+      flying: false,
+      flyUp: false, flyDown: false,
+      joyX: 0, joyY: 0,
+      keys: {}
+    };
+
+    function teleportTo(x, z, yaw = 0) {
+      player.x = x;
+      player.z = z;
+      player.y = getWalkHeight(x, z) + (player.flying ? 18 : player.eyeHeight);
+      player.yaw = yaw;
+      player.pitch = player.flying ? -0.35 : -0.03;
+    }
+
+    function resolveCollisions(nx, nz) {
+      // Keep inside world bounds
+      nx = Math.max(WORLD_MIN_X + 12, Math.min(WORLD_MAX_X - 12, nx));
+      nz = Math.max(WORLD_MIN_Z + 12, Math.min(WORLD_MAX_Z - 12, nz));
+      if (player.flying) return [nx, nz];
+
+      // Block walking into deep Tiber water unless on Pons Aemilius bridge
+      const onBridge = Math.abs(nz - 142) < 4.8 && nx >= -198 && nx <= -136;
+      if (!onBridge && getTerrainHeight(nx, nz) < 0.2) {
+        return [player.x, player.z];
+      }
+
+      const pr = 1.05;
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        if (c.type === 'circle') {
+          const dx = nx - c.x, dz = nz - c.z;
+          const dist = Math.hypot(dx, dz);
+          const minD = c.r + pr;
+          if (dist < minD && dist > 0.001) {
+            nx = c.x + (dx / dist) * minD;
+            nz = c.z + (dz / dist) * minD;
+          }
+        } else {
+          const cx = Math.max(c.minX, Math.min(c.maxX, nx));
+          const cz = Math.max(c.minZ, Math.min(c.maxZ, nz));
+          const dx = nx - cx, dz = nz - cz;
+          const d = Math.hypot(dx, dz);
+          if (d < pr) {
+            if (d > 0.001) {
+              nx = cx + (dx / d) * pr;
+              nz = cz + (dz / d) * pr;
+            } else {
+              return [player.x, player.z];
+            }
+          }
+        }
+      }
+      return [nx, nz];
+    }
+
+    // Virtual Left Joystick
+    const joyZone = $('joy-zone');
+    const joyKnob = $('joy-knob');
+    let joyPtr = null;
+    const JOY_MAX = 42;
+
+    function updateJoy(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      let dx = clientX - cx, dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > JOY_MAX) { dx = (dx / dist) * JOY_MAX; dy = (dy / dist) * JOY_MAX; }
+      joyKnob.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      player.joyX = dx / JOY_MAX;
+      player.joyY = dy / JOY_MAX;
+    }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      joyPtr = e.pointerId;
+      joyZone.setPointerCapture(e.pointerId);
+      updateJoy(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId === joyPtr) updateJoy(e.clientX, e.clientY);
+    });
+    const resetJoy = (e) => {
+      if (e.pointerId !== joyPtr) return;
+      joyPtr = null;
+      player.joyX = 0; player.joyY = 0;
+      joyKnob.style.transform = 'translate3d(0,0,0)';
+    };
+    joyZone.addEventListener('pointerup', resetJoy);
+    joyZone.addEventListener('pointercancel', resetJoy);
+
+    // Drag-to-Look on Main Canvas (Mobile + Desktop Mouse)
+    let lookPtr = null, lastLX = 0, lastLY = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (lookPtr !== null) return;
+      lookPtr = e.pointerId;
+      lastLX = e.clientX; lastLY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== lookPtr) return;
+      const dx = e.clientX - lastLX, dy = e.clientY - lastLY;
+      lastLX = e.clientX; lastLY = e.clientY;
+      player.yaw -= dx * 0.0052;
+      player.pitch = Math.max(-1.25, Math.min(1.15, player.pitch - dy * 0.0044));
+    });
+    const endLook = (e) => { if (e.pointerId === lookPtr) lookPtr = null; };
+    canvas.addEventListener('pointerup', endLook);
+    canvas.addEventListener('pointercancel', endLook);
+
+    // Keyboard Support (WASD / Arrows / Shift / Space)
+    window.addEventListener('keydown', (e) => { player.keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { player.keys[e.code] = false; });
+
+    // =========================================================================
+    // 11. INTERACTIVE CITY ATLAS & FAST TRAVEL MAP
+    // =========================================================================
+    const mapCanvas = $('map-canvas');
+    const mctx = mapCanvas.getContext('2d');
+
+    function worldToMap(x, z) {
+      const mx = ((x - WORLD_MIN_X) / WORLD_W) * mapCanvas.width;
+      const my = ((z - WORLD_MIN_Z) / WORLD_D) * mapCanvas.height;
+      return [mx, my];
+    }
+
+    function drawCityMap() {
+      const w = mapCanvas.width, h = mapCanvas.height;
+      mctx.fillStyle = '#1d1710';
+      mctx.fillRect(0, 0, w, h);
+
+      // Draw elevation contours & hills
+      const drawHillBlob = (cx, cz, rx, rz, col, label) => {
+        const [mx, my] = worldToMap(cx, cz);
+        const rmx = (rx / WORLD_W) * w, rmy = (rz / WORLD_D) * h;
+        mctx.fillStyle = col;
+        mctx.beginPath(); mctx.ellipse(mx, my, rmx, rmy, 0, 0, Math.PI * 2); mctx.fill();
+        if (label) {
+          mctx.fillStyle = 'rgba(245,232,202,0.52)';
+          mctx.font = '700 11px Cinzel, serif';
+          mctx.textAlign = 'center';
+          mctx.fillText(label, mx, my + 4);
+        }
+      };
+      drawHillBlob(-104, -6, 52, 68, 'rgba(138, 122, 82, 0.34)', 'CAPITOLINE HILL');
+      drawHillBlob(64, 118, 72, 44, 'rgba(138, 118, 78, 0.3)', 'PALATINE HILL');
+      drawHillBlob(-36, 290, 102, 62, 'rgba(98, 128, 74, 0.36)', 'AVENTINE HILL');
+      drawHillBlob(40, 196, 76, 24, 'rgba(196, 162, 106, 0.24)', 'CIRCUS MAXIMUS');
+      drawHillBlob(28, 0, 74, 42, 'rgba(226, 194, 134, 0.22)', 'ROMAN FORUM');
+
+      // Tiber River
+      mctx.strokeStyle = '#6c5a3d';
+      mctx.lineWidth = 28;
+      mctx.beginPath();
+      for (let z = WORLD_MIN_Z; z <= WORLD_MAX_Z; z += 14) {
+        const [mx, my] = worldToMap(getTiberCenter(z), z);
+        if (z === WORLD_MIN_Z) mctx.moveTo(mx, my); else mctx.lineTo(mx, my);
+      }
+      mctx.stroke();
+
+      // Roads & Hill Ramps
+      mctx.strokeStyle = 'rgba(226, 173, 71, 0.55)';
+      mctx.lineWidth = 3;
+      const allRoads = [...RAMPS.map(r => [r[0], r[1], r[3], r[4]]), ...FLAT_ROADS.map(r => [r[0], r[1], r[2], r[3]])];
+      allRoads.forEach(([ax, az, bx, bz]) => {
+        const [x1, y1] = worldToMap(ax, az), [x2, y2] = worldToMap(bx, bz);
+        mctx.beginPath(); mctx.moveTo(x1, y1); mctx.lineTo(x2, y2); mctx.stroke();
+      });
+
+      // Landmark Pins
+      LANDMARKS.forEach((lm) => {
+        const [mx, my] = worldToMap(lm.x, lm.z);
+        mctx.fillStyle = lm.still ? '#d95344' : '#e2ad47';
+        mctx.beginPath(); mctx.arc(mx, my, 5.5, 0, Math.PI * 2); mctx.fill();
+        mctx.strokeStyle = '#140f0a'; mctx.lineWidth = 1.5; mctx.stroke();
+      });
+
+      // Live Player Marker & Facing Cone
+      const [px, py] = worldToMap(player.x, player.z);
+      const ang = -player.yaw - Math.PI / 2;
+      mctx.fillStyle = 'rgba(255, 224, 130, 0.35)';
+      mctx.beginPath();
+      mctx.moveTo(px, py);
+      mctx.arc(px, py, 24, ang - 0.45, ang + 0.45);
+      mctx.closePath();
+      mctx.fill();
+
+      mctx.fillStyle = '#ffffff';
+      mctx.beginPath(); mctx.arc(px, py, 6.5, 0, Math.PI * 2); mctx.fill();
+      mctx.strokeStyle = '#c83e2b'; mctx.lineWidth = 2.5; mctx.stroke();
+    }
+
+    function initFastTravelUI() {
+      const grid = $('ft-grid');
+      grid.innerHTML = '';
+      LANDMARKS.forEach((lm) => {
+        const b = document.createElement('button');
+        b.className = 'ft-btn';
+        b.innerHTML = `<span class="ft-d">${lm.district}</span><span class="ft-n">${lm.name}</span>`;
+        b.addEventListener('click', () => {
+          teleportTo(lm.x, lm.z, lm.spawnYaw || 0);
+          $('map-modal').classList.add('hidden');
+        });
+        grid.appendChild(b);
+      });
+
+      mapCanvas.addEventListener('click', (e) => {
+        const r = mapCanvas.getBoundingClientRect();
+        const wx = WORLD_MIN_X + ((e.clientX - r.left) / r.width) * WORLD_W;
+        const wz = WORLD_MIN_Z + ((e.clientY - r.top) / r.height) * WORLD_D;
+        if (getTerrainHeight(wx, wz) > 0.3 || player.flying) {
+          teleportTo(wx, wz, player.yaw);
+          $('map-modal').classList.add('hidden');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 12. HUD, MODALS & PROXIMITY DETECTION
+    // =========================================================================
+    let activeLandmark = null;
+
+    function updateHUDAndProximity() {
+      let closest = null, bestD = 9999;
+      for (let i = 0; i < LANDMARKS.length; i++) {
+        const lm = LANDMARKS[i];
+        const d = Math.hypot(player.x - lm.x, player.z - lm.z);
+        if (d < bestD) { bestD = d; closest = lm; }
+      }
+
+      if (closest) {
+        $('hud-district').textContent = closest.district.toUpperCase();
+        $('hud-title').textContent = closest.name;
+      }
+      $('hud-elev').textContent = `EL ${Math.round(player.y - player.eyeHeight)}m`;
+
+      const deg = ((Math.round((-player.yaw * 180) / Math.PI) % 360) + 360) % 360;
+      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      const card = dirs[Math.round(deg / 45) % 8];
+      $('compass').textContent = `${card} · ${deg}°${player.flying ? ' · EAGLE VIEW' : ''}`;
+
+      const proxBar = $('prox-bar');
+      if (closest && bestD <= closest.radius) {
+        activeLandmark = closest;
+        $('prox-title').textContent = closest.name;
+        $('btn-prox-still').classList.toggle('hidden', !closest.still);
+        proxBar.classList.remove('hidden');
+      } else {
+        activeLandmark = null;
+        proxBar.classList.add('hidden');
+      }
+    }
+
+    // Wire UI Buttons
+    function enterGame(withSound) {
+      $('splash').classList.add('fade-out');
+      setTimeout(() => $('splash').classList.add('hidden'), 480);
+      if (withSound) {
+        audio.setEnabled(true);
+        $('btn-audio').textContent = '🔊';
+        $('btn-audio').classList.add('active');
+      }
+    }
+
+    $('btn-start-audio').addEventListener('click', () => enterGame(true));
+    $('btn-start-silent').addEventListener('click', () => enterGame(false));
+
+    $('btn-audio').addEventListener('click', () => {
+      const next = !audio.enabled;
+      audio.setEnabled(next);
+      $('btn-audio').textContent = next ? '🔊' : '🔇';
+      $('btn-audio').classList.toggle('active', next);
+    });
+
+    $('btn-time').addEventListener('click', () => applyTimeOfDay(timeIdx + 1));
+
+    $('btn-map').addEventListener('click', () => {
+      drawCityMap();
+      $('map-modal').classList.remove('hidden');
+    });
+
+    $('btn-sprint').addEventListener('click', () => {
+      player.sprinting = !player.sprinting;
+      $('btn-sprint').classList.toggle('active', player.sprinting);
+    });
+
+    $('btn-fly').addEventListener('click', () => {
+      player.flying = !player.flying;
+      $('btn-fly').classList.toggle('active', player.flying);
+      $('fly-btns').classList.toggle('hidden', !player.flying);
+      if (player.flying) {
+        player.y += 12;
+      } else {
+        player.y = getWalkHeight(player.x, player.z) + player.eyeHeight;
+      }
+    });
+
+    const bindHold = (id, key) => {
+      const el = $(id);
+      el.addEventListener('pointerdown', (e) => { e.stopPropagation(); player[key] = true; });
+      const off = () => { player[key] = false; };
+      el.addEventListener('pointerup', off);
+      el.addEventListener('pointercancel', off);
+      el.addEventListener('pointerleave', off);
+    };
+    bindHold('btn-fly-up', 'flyUp');
+    bindHold('btn-fly-down', 'flyDown');
+
+    $('btn-prox-info').addEventListener('click', () => {
+      if (!activeLandmark) return;
+      $('info-eyebrow').textContent = activeLandmark.district.toUpperCase();
+      $('info-title').textContent = activeLandmark.name;
+      $('info-latin').textContent = activeLandmark.latin;
+      $('info-body').textContent = activeLandmark.body;
+      $('info-detail').textContent = activeLandmark.detail;
+      $('info-modal').classList.remove('hidden');
+    });
+
+    $('btn-prox-still').addEventListener('click', () => {
+      if (!activeLandmark || !activeLandmark.still) return;
+      $('still-title').textContent = activeLandmark.name + ' (145 CE)';
+      $('still-img').src = activeLandmark.still;
+      $('still-caption').textContent = activeLandmark.body;
+      $('still-modal').classList.remove('hidden');
+    });
+
+    ['map', 'info', 'still'].forEach((k) => {
+      $(`btn-close-${k}`).addEventListener('click', () => $(`${k}-modal`).classList.add('hidden'));
+      $(`${k}-modal`).addEventListener('click', (e) => {
+        if (e.target === $(`${k}-modal`)) $(`${k}-modal`).classList.add('hidden');
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 13. MAIN SIMULATION & RENDER LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    let bobPhase = 0;
+    let hudTick = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // Movement Input (Virtual Stick + Keyboard)
+      let fwd = -player.joyY;
+      let strafe = player.joyX;
+      if (player.keys['KeyW'] || player.keys['ArrowUp']) fwd += 1;
+      if (player.keys['KeyS'] || player.keys['ArrowDown']) fwd -= 1;
+      if (player.keys['KeyA']) strafe -= 1;
+      if (player.keys['KeyD']) strafe += 1;
+      if (player.keys['ArrowLeft']) player.yaw += 1.9 * dt;
+      if (player.keys['ArrowRight']) player.yaw -= 1.9 * dt;
+
+      const mag = Math.hypot(fwd, strafe);
+      if (mag > 1) { fwd /= mag; strafe /= mag; }
+
+      const isFast = player.sprinting || player.keys['ShiftLeft'] || player.keys['ShiftRight'];
+      const moveSpeed = player.flying ? (isFast ? 48 : 26) : (isFast ? 15.5 : 8.0);
+
+      const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
+      const vx = (-sinY * fwd + cosY * strafe) * moveSpeed;
+      const vz = (-cosY * fwd - sinY * strafe) * moveSpeed;
+
+      const [nx, nz] = resolveCollisions(player.x + vx * dt, player.z + vz * dt);
+      const actualSpeed = Math.hypot(nx - player.x, nz - player.z) / Math.max(dt, 0.001);
+      player.x = nx;
+      player.z = nz;
+
+      if (player.flying) {
+        if (player.flyUp || player.keys['Space']) player.y += 20 * dt;
+        if (player.flyDown || player.keys['ControlLeft']) player.y -= 20 * dt;
+        const floorY = getWalkHeight(player.x, player.z) + 2.5;
+        player.y = Math.max(floorY, Math.min(130, player.y));
+      } else {
+        const targetY = getWalkHeight(player.x, player.z) + player.eyeHeight;
+        player.y += (targetY - player.y) * Math.min(1, dt * 11);
+      }
+
+      // Subtle walking head-bob
+      if (actualSpeed > 0.5 && !player.flying) {
+        bobPhase += dt * (isFast ? 12 : 8.5);
+      }
+      const bobOffset = (!player.flying && actualSpeed > 0.5) ? Math.sin(bobPhase) * 0.08 : 0;
+
+      camera.position.set(player.x, player.y + bobOffset, player.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = player.yaw;
+      camera.rotation.x = player.pitch;
+
+      // Keep shadow frustum & sky centered around player for crisp shadows everywhere
+      skyDome.position.copy(camera.position);
+      const m = TIME_MODES[timeIdx];
+      sunLight.position.set(
+        player.x + m.dir.x * 160,
+        player.y + m.dir.y * 160,
+        player.z + m.dir.z * 160
+      );
+      sunLight.target.position.set(player.x, player.y, player.z);
+      sunLight.target.updateMatrixWorld();
+
+      // Animate Tiber water ripples
+      M.waterBump.offset.y -= dt * 0.14;
+
+      // Animate Banners, Flames, Boats & Meta Sudans Fountain
+      for (let i = 0; i < animatedProps.length; i++) {
+        const p = animatedProps[i];
+        if (p.type === 'banner') {
+          p.mesh.rotation.x = Math.sin(t * 2.6 + p.phase) * 0.12;
+        } else if (p.type === 'flame') {
+          p.mesh.scale.y = 0.85 + Math.sin(t * 11) * 0.22;
+          p.light.intensity = 15 + Math.sin(t * 14) * 4;
+        } else if (p.type === 'boat') {
+          p.mesh.position.y = p.baseY + Math.sin(t * 1.6 + p.phase) * 0.14;
+          p.mesh.rotation.z = Math.sin(t * 1.3 + p.phase) * 0.03;
+        } else if (p.type === 'fountain') {
+          const cyc = (t * 0.9 + p.phase) % 1;
+          const ang = p.phase * 3.1;
+          p.mesh.position.set(
+            Math.cos(ang) * p.radius * cyc * 1.4,
+            p.topY - cyc * cyc * 8.8,
+            Math.sin(ang) * p.radius * cyc * 1.4
+          );
+        }
+      }
+
+      // Animate Walking Roman Citizens
+      for (let i = 0; i < citizens.length; i++) {
+        const c = citizens[i];
+        const tgt = c.route[c.targetIdx];
+        const tx = tgt[0] + c.offsetX, tz = tgt[1] + c.offsetZ;
+        const dx = tx - c.mesh.position.x, dz = tz - c.mesh.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 2.0) {
+          c.targetIdx = (c.targetIdx + 1) % c.route.length;
+        } else {
+          c.mesh.position.x += (dx / d) * c.speed * dt;
+          c.mesh.position.z += (dz / d) * c.speed * dt;
+          c.mesh.position.y = getWalkHeight(c.mesh.position.x, c.mesh.position.z) + Math.abs(Math.sin(t * 6.5 + c.phase)) * 0.08;
+          c.mesh.rotation.y = Math.atan2(dx, dz);
+        }
+      }
+
+      // Spatial Audio & HUD Refresh
+      audio.update(player.x, player.y, player.z, actualSpeed, dt);
+      hudTick += dt;
+      if (hudTick > 0.18) {
+        hudTick = 0;
+        updateHUDAndProximity();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Boot World
+    applyTimeOfDay(0);
+    buildRomeWorld();
+    buildCitizens();
+    initFastTravelUI();
+    teleportTo(18, 8, 1.57); // Start inside the Roman Forum looking west toward Rostra & Capitoline Hill!
+    updateHUDAndProximity();
+    bootStatus.textContent = '145 CE Rome ready · 6 Districts · 16 Landmarks';
+    animate();
+  </script>
 </body>
 </html>
